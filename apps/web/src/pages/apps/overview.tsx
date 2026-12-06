@@ -263,23 +263,23 @@ export function AppOverviewPage() {
         <section className="card card-b">
           <dl className="kv m-0">
             <dt>Source</dt>
-            <dd className="mono trunc" style={{ fontSize: 12 }} title={sourceLabel(app.source)}>
+            <dd className="mono wrap-any" style={{ fontSize: 12 }} title={sourceLabel(app.source)}>
               {sourceLabel(app.source)}
             </dd>
             {app.source.type !== "image" && app.source.rootDir ? (
               <>
                 <dt>Root</dt>
-                <dd className="mono trunc" style={{ fontSize: 12 }}>
+                <dd className="mono wrap-any" style={{ fontSize: 12 }}>
                   {app.source.rootDir}
                 </dd>
               </>
             ) : null}
             <dt>Start</dt>
-            <dd className="mono trunc" style={{ fontSize: 12 }}>
+            <dd className="mono wrap-any" style={{ fontSize: 12 }}>
               {app.command ?? (app.source.type === "image" ? "Image default" : "Detected")}
             </dd>
             <dt>Container</dt>
-            <dd className="mono trunc" style={{ fontSize: 12 }}>
+            <dd className="mono wrap-any" style={{ fontSize: 12 }}>
               {app.containerName}
             </dd>
             <dt>Limits</dt>

@@ -529,7 +529,7 @@ export function NewAppPage() {
               <dt>Template</dt>
               <dd>{TEMPLATES[created.app.template].label}</dd>
               <dt>Source</dt>
-              <dd className="mono trunc" style={{ fontSize: 12 }}>
+              <dd className="mono wrap-any" style={{ fontSize: 12 }}>
                 {sourceLabel(created.app.source)}
               </dd>
               <dt>Mode</dt>

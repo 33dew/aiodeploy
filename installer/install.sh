@@ -120,7 +120,7 @@ check_system() {
 
 install_packages() {
   step "Installing base packages"
-  export DEBIAN_FRONTEND=noninteractive
+  export DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1 NEEDRESTART_MODE=a
   apt-get update -qq
   apt-get install -y -qq curl ca-certificates gnupg git ufw tar xz-utils iproute2 >/dev/null
 }

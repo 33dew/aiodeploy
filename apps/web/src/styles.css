@@ -534,6 +534,10 @@
     min-width: 0;
   }
 
+  .wrap-any {
+    overflow-wrap: anywhere;
+  }
+
   .trunc {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -795,8 +799,14 @@
   .tabs {
     display: flex;
     gap: 2px;
-    border-bottom: 1px solid var(--bd);
+    box-shadow: inset 0 -1px 0 var(--bd);
     overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar {
+    display: none;
   }
 
   .tab {
@@ -807,7 +817,6 @@
     color: var(--tx2);
     font-weight: 500;
     border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
     white-space: nowrap;
     text-decoration: none;
   }
@@ -820,11 +829,6 @@
   .tab.on {
     color: var(--tx);
     border-color: var(--ac);
-  }
-
-  .tab[aria-disabled="true"] {
-    color: var(--tx3);
-    cursor: not-allowed;
   }
 
   .pick {

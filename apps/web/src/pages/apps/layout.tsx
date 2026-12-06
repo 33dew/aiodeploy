@@ -91,10 +91,6 @@ export function AppLayout({ appId }: { appId: string }) {
               {tab.label}
             </Link>
           ))}
-          <span className="tab" aria-disabled="true" title="Coming soon">
-            <Globe size={14} strokeWidth={1.7} aria-hidden="true" />
-            Domains
-          </span>
         </nav>
       </div>
       <Outlet />

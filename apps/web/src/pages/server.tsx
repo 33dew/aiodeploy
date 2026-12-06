@@ -112,13 +112,13 @@ export function ServerPage() {
               {network?.addresses.ipv6[0] ? (
                 <>
                   <dt>IPv6</dt>
-                  <dd className="mono trunc" style={{ fontSize: 12 }}>
+                  <dd className="mono wrap-any" style={{ fontSize: 12 }}>
                     {network.addresses.ipv6[0]}
                   </dd>
                 </>
               ) : null}
               <dt>Panel URL</dt>
-              <dd className="mono trunc" style={{ fontSize: 12 }}>
+              <dd className="mono wrap-any" style={{ fontSize: 12 }}>
                 {network?.panelDomain ?? window.location.host}
               </dd>
               <dt>Proxy</dt>
