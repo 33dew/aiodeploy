@@ -5,6 +5,7 @@ import { Layers, LayoutGrid, List, Plus, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { AppCard } from "@/components/apps/app-card";
 import { AppsTable } from "@/components/apps/apps-table";
+import { useIsManager } from "@/components/current-user";
 import { buttonClass } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -38,6 +39,7 @@ function matches(app: AppSummary, filter: Filter, query: string): boolean {
 }
 
 export function AppsListPage() {
+  const manager = useIsManager();
   const apps = useQuery(appsQuery);
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
@@ -75,10 +77,12 @@ export function AppsListPage() {
         title="Apps"
         subtitle={apps.data ? <span>{summary}</span> : null}
         actions={
-          <Link to="/apps/new" className={buttonClass({ variant: "pri" })}>
-            <Plus strokeWidth={2} />
-            New app
-          </Link>
+          manager ? (
+            <Link to="/apps/new" className={buttonClass({ variant: "pri" })}>
+              <Plus strokeWidth={2} />
+              New app
+            </Link>
+          ) : null
         }
       />
 
@@ -94,11 +98,17 @@ export function AppsListPage() {
           <EmptyState
             icon={Layers}
             title="No apps yet"
-            description="Deploy a bot, site or API from Git, a ZIP or a Docker image. We’ll build it, pick a port and stream its logs."
+            description={
+              manager
+                ? "Deploy a bot, site or API from Git, a ZIP or a Docker image. We’ll build it, pick a port and stream its logs."
+                : "Nobody has shared an app with you yet. Ask an admin for access."
+            }
           >
-            <Link to="/apps/new" className={buttonClass({ variant: "pri" })}>
-              Deploy your first app
-            </Link>
+            {manager ? (
+              <Link to="/apps/new" className={buttonClass({ variant: "pri" })}>
+                Deploy your first app
+              </Link>
+            ) : null}
           </EmptyState>
         </section>
       ) : null}
@@ -166,18 +176,20 @@ export function AppsListPage() {
               {visible.map((app) => (
                 <AppCard key={app.id} app={app} />
               ))}
-              <Link
-                to="/apps/new"
-                className="card flex min-h-[230px] flex-col items-center justify-center gap-2.5 border-dashed bg-transparent text-tx2 hover:no-underline"
-              >
-                <span className="tile ac">
-                  <Plus size={16} strokeWidth={2} aria-hidden="true" />
-                </span>
-                <span className="font-medium text-tx">Deploy another app</span>
-                <span className="faint" style={{ fontSize: 12 }}>
-                  From Git, a ZIP or an image
-                </span>
-              </Link>
+              {manager ? (
+                <Link
+                  to="/apps/new"
+                  className="card flex min-h-[230px] flex-col items-center justify-center gap-2.5 border-dashed bg-transparent text-tx2 hover:no-underline"
+                >
+                  <span className="tile ac">
+                    <Plus size={16} strokeWidth={2} aria-hidden="true" />
+                  </span>
+                  <span className="font-medium text-tx">Deploy another app</span>
+                  <span className="faint" style={{ fontSize: 12 }}>
+                    From Git, a ZIP or an image
+                  </span>
+                </Link>
+              ) : null}
             </div>
           ) : (
             <section className="card">

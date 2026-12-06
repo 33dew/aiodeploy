@@ -4,7 +4,6 @@ export const INSTALL_DIR = process.env.AIO_INSTALL_DIR ?? "/opt/aiodeploy";
 export const ENV_FILE = process.env.AIO_ENV_FILE ?? "/etc/aiodeploy/aiodeploy.env";
 export const SERVICE = "aiodeploy";
 export const PROXY_SERVICE = "caddy-api";
-export const DEFAULT_REPO = "33dew/aiodeploy";
 
 export type Captured = { ok: boolean; code: number | null; stdout: string; stderr: string };
 

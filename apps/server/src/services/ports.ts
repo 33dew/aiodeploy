@@ -2,7 +2,7 @@ import net from "node:net";
 import { PORT_RANGE } from "@aiodeploy/shared";
 import { isNotNull } from "drizzle-orm";
 import type { Db } from "../db/index.ts";
-import { apps } from "../db/schema.ts";
+import { apps, databases } from "../db/schema.ts";
 import { AppError } from "../lib/errors.ts";
 
 export type PortProbe = (port: number) => Promise<boolean>;
@@ -21,14 +21,19 @@ export async function allocatePort(
   probe: PortProbe = probePort,
   range: { start: number; end: number } = PORT_RANGE,
 ): Promise<number> {
-  const used = new Set(
-    db
+  const used = new Set<number | null>([
+    ...db
       .select({ port: apps.hostPort })
       .from(apps)
       .where(isNotNull(apps.hostPort))
       .all()
       .map((row) => row.port),
-  );
+    ...db
+      .select({ port: databases.hostPort })
+      .from(databases)
+      .all()
+      .map((row) => row.port),
+  ]);
   for (let port = range.start; port <= range.end; port++) {
     if (!used.has(port) && (await probe(port))) {
       return port;

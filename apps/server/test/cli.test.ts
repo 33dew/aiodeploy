@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { parseEnvFile, quoteEnvValue, updateEnvContent } from "../src/cli/env-file.ts";
-import { checksumFor, compareVersions, releaseArch } from "../src/cli/release.ts";
+import { checksumFor, releaseArch } from "../src/cli/release.ts";
 import { openDatabase } from "../src/db/index.ts";
 import { apps, domains } from "../src/db/schema.ts";
+import { compareVersions } from "../src/lib/releases.ts";
 import { getPanelDomain, setPanelDomain } from "../src/services/panel.ts";
 
 describe("env file", () => {

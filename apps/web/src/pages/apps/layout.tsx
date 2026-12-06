@@ -27,13 +27,43 @@ import { appQuery } from "@/lib/queries";
 import { useAppAction } from "@/lib/use-app-action";
 
 const TABS = [
-  { to: "/apps/$appId", label: "Overview", icon: Gauge, exact: true },
-  { to: "/apps/$appId/console", label: "Console", icon: Terminal, exact: false },
-  { to: "/apps/$appId/files", label: "Files", icon: FolderOpen, exact: false },
-  { to: "/apps/$appId/deployments", label: "Deployments", icon: History, exact: false },
-  { to: "/apps/$appId/environment", label: "Environment", icon: KeyRound, exact: false },
-  { to: "/apps/$appId/domains", label: "Domains", icon: Globe, exact: false },
-  { to: "/apps/$appId/settings", label: "Settings", icon: Settings, exact: false },
+  { to: "/apps/$appId", label: "Overview", icon: Gauge, exact: true, permission: "view" },
+  {
+    to: "/apps/$appId/console",
+    label: "Console",
+    icon: Terminal,
+    exact: false,
+    permission: "view",
+  },
+  { to: "/apps/$appId/files", label: "Files", icon: FolderOpen, exact: false, permission: "files" },
+  {
+    to: "/apps/$appId/deployments",
+    label: "Deployments",
+    icon: History,
+    exact: false,
+    permission: "view",
+  },
+  {
+    to: "/apps/$appId/environment",
+    label: "Environment",
+    icon: KeyRound,
+    exact: false,
+    permission: "settings",
+  },
+  {
+    to: "/apps/$appId/domains",
+    label: "Domains",
+    icon: Globe,
+    exact: false,
+    permission: "settings",
+  },
+  {
+    to: "/apps/$appId/settings",
+    label: "Settings",
+    icon: Settings,
+    exact: false,
+    permission: "settings",
+  },
 ] as const;
 
 export function AppLayout({ appId }: { appId: string }) {
@@ -78,7 +108,7 @@ export function AppLayout({ appId }: { appId: string }) {
       <div className="flex flex-col gap-3.5">
         <AppHeader app={app} />
         <nav className="tabs" aria-label="App sections">
-          {TABS.map((tab) => (
+          {TABS.filter((tab) => app.permissions.includes(tab.permission)).map((tab) => (
             <Link
               key={tab.to}
               to={tab.to}
@@ -100,7 +130,8 @@ export function AppLayout({ appId }: { appId: string }) {
 
 function AppHeader({ app }: { app: AppDetail }) {
   const action = useAppAction();
-  const busy = app.status === "deploying" || action.isPending;
+  const busy =
+    app.status === "deploying" || action.isPending || !app.permissions.includes("deploy");
   const up = isUp(app.status);
   const failed = app.status === "crashed" || app.status === "missing";
   const run = (name: "start" | "stop" | "restart" | "redeploy") =>

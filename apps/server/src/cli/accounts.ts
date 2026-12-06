@@ -232,3 +232,31 @@ export async function resetPasswordCommand(
     }
   });
 }
+
+export async function resetTwoFactorCommand(username: string | undefined): Promise<void> {
+  if (!username) {
+    throw new Error("Usage: aio reset-2fa <username>");
+  }
+  const config = cliConfig();
+  await withDatabase(config, async ({ db }) => {
+    const user = db.select().from(users).where(eq(users.username, username.toLowerCase())).get();
+    if (!user) {
+      throw new Error(`No user named ${username}.`);
+    }
+    if (user.totpEnabledAt === null) {
+      console.log(`${user.username} does not use two-factor authentication.`);
+      return;
+    }
+    db.update(users)
+      .set({ totpSecret: null, totpEnabledAt: null, totpLastStep: null, recoveryCodes: [] })
+      .where(eq(users.id, user.id))
+      .run();
+    db.delete(sessions).where(eq(sessions.userId, user.id)).run();
+    recordAudit(db, { userId: user.id, action: "auth.2fa_disabled", meta: { via: "cli" } });
+    console.log(
+      color.green(
+        `✓ Two-factor authentication turned off for ${user.username}, all sessions signed out.`,
+      ),
+    );
+  });
+}

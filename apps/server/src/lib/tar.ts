@@ -188,3 +188,26 @@ export function createTarStream(options: TarSourceOptions): Readable {
   }
   return Readable.from(generate());
 }
+
+export function singleFileTar(
+  name: string,
+  source: Readable,
+  size: number,
+  mode = 0o644,
+): Readable {
+  return Readable.from(
+    (async function* () {
+      yield header({ name, mode, size, mtime: Date.now(), type: "0" });
+      let written = 0;
+      for await (const chunk of source) {
+        written += (chunk as Buffer).length;
+        yield chunk as Buffer;
+      }
+      if (written !== size) {
+        throw new Error(`File size changed while packing ${name}`);
+      }
+      yield padding(size);
+      yield Buffer.alloc(BLOCK * 2);
+    })(),
+  );
+}

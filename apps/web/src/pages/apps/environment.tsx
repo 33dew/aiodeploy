@@ -1,5 +1,6 @@
 import { type ActionResponse, type EnvVar, parseDotEnv, replaceEnvSchema } from "@aiodeploy/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { Copy, Eye, EyeOff, Plus, Trash2, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useCurrentApp } from "@/components/apps/app-context";
@@ -199,6 +200,49 @@ export function AppEnvironmentPage() {
                 <td />
               </tr>
             ) : null}
+            {app.databases.flatMap((database) =>
+              database.envKeys.map((key) => {
+                const overridden = rows.some((row) => row.key.trim() === key);
+                return (
+                  <tr key={`${database.id}-${key}`}>
+                    <td>
+                      <span
+                        className="mono font-medium"
+                        style={{
+                          fontSize: 12.5,
+                          textDecoration: overridden ? "line-through" : undefined,
+                        }}
+                      >
+                        {key}
+                      </span>
+                    </td>
+                    <td>
+                      <span className="muted" style={{ fontSize: 12.5 }}>
+                        {overridden ? (
+                          "Overridden by your variable below"
+                        ) : (
+                          <>
+                            Set from{" "}
+                            <Link
+                              to="/databases/$databaseId"
+                              params={{ databaseId: database.id }}
+                              className="mono"
+                            >
+                              {database.name}
+                            </Link>{" "}
+                            on deploy
+                          </>
+                        )}
+                      </span>
+                    </td>
+                    <td>
+                      <span className="tag mono">{database.name}</span>
+                    </td>
+                    <td />
+                  </tr>
+                );
+              }),
+            )}
             {visibleRows.map(({ row, error }) => {
               const shown = revealAll || revealed.has(row.id);
               return (
@@ -263,7 +307,7 @@ export function AppEnvironmentPage() {
                 </tr>
               );
             })}
-            {query.data && rows.length === 0 && !app.internalPort ? (
+            {query.data && rows.length === 0 && !app.internalPort && app.databases.length === 0 ? (
               <tr>
                 <td colSpan={4} className="faint text-center">
                   No variables yet.

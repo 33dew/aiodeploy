@@ -39,6 +39,7 @@ export const publicUserSchema = z.object({
   role: roleSchema,
   createdAt: z.number(),
   lastLoginAt: z.number().nullable(),
+  twoFactorEnabled: z.boolean(),
 });
 
 export type Role = z.infer<typeof roleSchema>;

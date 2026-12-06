@@ -88,7 +88,8 @@ export function AppConsolePage() {
     URL.revokeObjectURL(url);
   }
 
-  const canSend = logs.connection === "live" && isUp(app.status);
+  const canWrite = app.permissions.includes("console");
+  const canSend = canWrite && logs.connection === "live" && isUp(app.status);
 
   return (
     <>
@@ -201,9 +202,11 @@ export function AppConsolePage() {
               spellCheck={false}
               disabled={!canSend}
               placeholder={
-                canSend
-                  ? "Send a command to the process (stdin)…  ↑ history"
-                  : "The app must be running to accept input"
+                !canWrite
+                  ? "You do not have access to the console of this app"
+                  : canSend
+                    ? "Send a command to the process (stdin)…  ↑ history"
+                    : "The app must be running to accept input"
               }
               value={input}
               onChange={(event) => setInput(event.target.value)}

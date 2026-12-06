@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { AlertTriangle, Database, Globe, Layers, Plus, UserPlus } from "lucide-react";
 import { ActivityFeed, ActivityFeedSkeleton } from "@/components/activity-feed";
 import { AppsTable } from "@/components/apps/apps-table";
+import { useIsManager } from "@/components/current-user";
 import { ResourceCards, ResourceCardsSkeleton } from "@/components/resource-cards";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
@@ -14,8 +15,9 @@ import { formatBytes, formatRelative, formatUptime } from "@/lib/format";
 import { appsQuery, auditQuery, serverStatsQuery } from "@/lib/queries";
 
 export function DashboardPage() {
+  const manager = useIsManager();
   const stats = useQuery(serverStatsQuery);
-  const audit = useQuery(auditQuery(8));
+  const audit = useQuery({ ...auditQuery(8), enabled: manager });
   const server = stats.data?.stats;
   const apps = useQuery(appsQuery);
   const list = apps.data?.apps ?? [];
@@ -45,24 +47,26 @@ export function DashboardPage() {
           )
         }
         actions={
-          <>
-            <Link to="/databases" className={buttonClass({})}>
-              <Database strokeWidth={1.7} />
-              New database
-            </Link>
-            <Link to="/domains" className={buttonClass({})}>
-              <Globe strokeWidth={1.7} />
-              Add domain
-            </Link>
-            <Link to="/users" className={buttonClass({})}>
-              <UserPlus strokeWidth={1.7} />
-              Invite user
-            </Link>
-            <Link to="/apps/new" className={buttonClass({ variant: "pri" })}>
-              <Plus strokeWidth={2} />
-              New app
-            </Link>
-          </>
+          manager ? (
+            <>
+              <Link to="/databases" className={buttonClass({})}>
+                <Database strokeWidth={1.7} />
+                New database
+              </Link>
+              <Link to="/domains" className={buttonClass({})}>
+                <Globe strokeWidth={1.7} />
+                Add domain
+              </Link>
+              <Link to="/users" className={buttonClass({})}>
+                <UserPlus strokeWidth={1.7} />
+                Invite user
+              </Link>
+              <Link to="/apps/new" className={buttonClass({ variant: "pri" })}>
+                <Plus strokeWidth={2} />
+                New app
+              </Link>
+            </>
+          ) : null
         }
       />
 
@@ -103,9 +107,11 @@ export function DashboardPage() {
                 title="No apps yet"
                 description="Deploy a bot, site or API from Git, a ZIP or a Docker image. We’ll build it, pick a port and stream its logs."
               >
-                <Link to="/apps/new" className={buttonClass({ variant: "pri" })}>
-                  Deploy your first app
-                </Link>
+                {manager ? (
+                  <Link to="/apps/new" className={buttonClass({ variant: "pri" })}>
+                    Deploy your first app
+                  </Link>
+                ) : null}
               </EmptyState>
             ) : list.length > 0 ? (
               <AppsTable apps={list.slice(0, 8)} />
@@ -162,15 +168,17 @@ export function DashboardPage() {
               </div>
             </section>
           ))}
-          <section className="card">
-            <div className="card-h">
-              <h2 className="h2">Activity</h2>
-              <Link to="/server" className={buttonClass({ variant: "ghost", size: "sm" })}>
-                Audit log
-              </Link>
-            </div>
-            {audit.data ? <ActivityFeed events={audit.data.events} /> : <ActivityFeedSkeleton />}
-          </section>
+          {manager ? (
+            <section className="card">
+              <div className="card-h">
+                <h2 className="h2">Activity</h2>
+                <Link to="/server" className={buttonClass({ variant: "ghost", size: "sm" })}>
+                  Audit log
+                </Link>
+              </div>
+              {audit.data ? <ActivityFeed events={audit.data.events} /> : <ActivityFeedSkeleton />}
+            </section>
+          ) : null}
         </aside>
       </div>
     </>

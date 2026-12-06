@@ -3,6 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { Copy, Lock, Terminal } from "lucide-react";
 import { useCurrentApp } from "@/components/apps/app-context";
 import { LogLine } from "@/components/apps/log-lines";
+import { useIsManager } from "@/components/current-user";
+import { DatabaseTile } from "@/components/databases/database-tile";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Sparkline } from "@/components/ui/sparkline";
@@ -43,6 +45,8 @@ function statusLine(app: AppDetail): string {
 
 export function AppOverviewPage() {
   const app = useCurrentApp();
+  const manager = useIsManager();
+  const canSettings = app.permissions.includes("settings");
   const copy = useCopy();
   const logs = useAppLogs(app.id);
   const view = statusView(app.status);
@@ -124,7 +128,11 @@ export function AppOverviewPage() {
                 </span>
               )}
               <span className="faint" style={{ fontSize: 12 }}>
-                {app.hostPort ? (
+                {!canSettings ? (
+                  app.domains.length > 1 ? (
+                    `+${app.domains.length - 1} more`
+                  ) : null
+                ) : app.hostPort ? (
                   <Link to="/apps/$appId/domains" params={{ appId: app.id }} className="link">
                     {app.domains.length > 1
                       ? `+${app.domains.length - 1} more · manage domains`
@@ -258,6 +266,53 @@ export function AppOverviewPage() {
               <span className="faint">Never deployed</span>
             )}
           </div>
+        </section>
+
+        <section className="card">
+          <div className="card-h">
+            <h2 className="h2">Databases</h2>
+            {manager ? (
+              <Link to="/databases" className={buttonClass({ size: "sm", variant: "ghost" })}>
+                {app.databases.length > 0 ? "All databases" : "Add one"}
+              </Link>
+            ) : null}
+          </div>
+          {app.databases.length === 0 ? (
+            <div className="card-b faint">
+              {manager
+                ? "None connected. Open a database and use Connect to app."
+                : "None connected."}
+            </div>
+          ) : (
+            app.databases.map((database) => {
+              const body = (
+                <>
+                  <DatabaseTile engine={database.engine} size={28} />
+                  <span className="flex min-w-0 flex-col gap-0.5">
+                    <span className="mono trunc font-medium">{database.name}</span>
+                    <span className="faint mono wrap-any" style={{ fontSize: 11.5 }}>
+                      {database.envKeys[0]}
+                      {database.envKeys.length > 1 ? ` +${database.envKeys.length - 1}` : ""}
+                    </span>
+                  </span>
+                </>
+              );
+              return manager ? (
+                <Link
+                  key={database.id}
+                  to="/databases/$databaseId"
+                  params={{ databaseId: database.id }}
+                  className="flex items-center gap-3 border-t px-4 py-3 text-tx hover:no-underline"
+                >
+                  {body}
+                </Link>
+              ) : (
+                <div key={database.id} className="flex items-center gap-3 border-t px-4 py-3">
+                  {body}
+                </div>
+              );
+            })
+          )}
         </section>
 
         <section className="card card-b">

@@ -1,4 +1,5 @@
-import type { QueryClient } from "@tanstack/react-query";
+import type { PublicUser } from "@aiodeploy/shared";
+import { type QueryClient, useQuery } from "@tanstack/react-query";
 import {
   createRootRouteWithContext,
   createRoute,
@@ -6,9 +7,9 @@ import {
   Outlet,
   redirect,
 } from "@tanstack/react-router";
-import { Database, type LucideIcon, Users } from "lucide-react";
 import { z } from "zod";
 import { AppShell } from "./components/app-shell";
+import { isManagerRole } from "./components/current-user";
 import { meQuery, setupStatusQuery } from "./lib/queries";
 import { AccountPage } from "./pages/account";
 import { AppConsolePage } from "./pages/apps/console";
@@ -22,11 +23,18 @@ import { NewAppPage } from "./pages/apps/new";
 import { AppOverviewPage } from "./pages/apps/overview";
 import { AppSettingsPage } from "./pages/apps/settings";
 import { DashboardPage } from "./pages/dashboard";
+import { DatabaseBackupsPage } from "./pages/databases/backups";
+import { DatabaseConsolePage } from "./pages/databases/console";
+import { DatabaseDataPage } from "./pages/databases/data";
+import { DatabaseLayout } from "./pages/databases/layout";
+import { DatabasesListPage } from "./pages/databases/list";
+import { DatabaseOverviewPage } from "./pages/databases/overview";
 import { DomainsPage } from "./pages/domains";
+import { InvitePage } from "./pages/invite";
 import { LoginPage } from "./pages/login";
-import { PlaceholderPage } from "./pages/placeholder";
 import { ServerPage } from "./pages/server";
 import { SetupPage } from "./pages/setup";
+import { UsersPage } from "./pages/users";
 
 type RouterContext = { queryClient: QueryClient };
 
@@ -100,7 +108,8 @@ const accountRoute = createRoute({
   path: "/account",
   component: function AccountRouteComponent() {
     const { user } = accountRoute.useRouteContext();
-    return <AccountPage user={user} />;
+    const me = useQuery(meQuery);
+    return <AccountPage user={me.data ?? user} />;
   },
 });
 
@@ -110,9 +119,16 @@ const appsRoute = createRoute({
   component: AppsListPage,
 });
 
+function requireManager(user: PublicUser) {
+  if (!isManagerRole(user.role)) {
+    throw redirect({ to: "/" });
+  }
+}
+
 const newAppRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/apps/new",
+  beforeLoad: ({ context }) => requireManager(context.user),
   component: NewAppPage,
 });
 
@@ -181,9 +197,51 @@ const appDomainsRoute = createRoute({
   component: AppDomainsPage,
 });
 
+const databasesRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/databases",
+  beforeLoad: ({ context }) => requireManager(context.user),
+  component: DatabasesListPage,
+});
+
+const databaseDetailRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/databases/$databaseId",
+  beforeLoad: ({ context }) => requireManager(context.user),
+  component: function DatabaseDetailRouteComponent() {
+    const { databaseId } = databaseDetailRoute.useParams();
+    return <DatabaseLayout key={databaseId} databaseId={databaseId} />;
+  },
+});
+
+const databaseOverviewRoute = createRoute({
+  getParentRoute: () => databaseDetailRoute,
+  path: "/",
+  component: DatabaseOverviewPage,
+});
+
+const databaseDataRoute = createRoute({
+  getParentRoute: () => databaseDetailRoute,
+  path: "/data",
+  component: DatabaseDataPage,
+});
+
+const databaseConsoleRoute = createRoute({
+  getParentRoute: () => databaseDetailRoute,
+  path: "/console",
+  component: DatabaseConsolePage,
+});
+
+const databaseBackupsRoute = createRoute({
+  getParentRoute: () => databaseDetailRoute,
+  path: "/backups",
+  component: DatabaseBackupsPage,
+});
+
 const domainsRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/domains",
+  beforeLoad: ({ context }) => requireManager(context.user),
   component: DomainsPage,
 });
 
@@ -193,20 +251,29 @@ const appSettingsRoute = createRoute({
   component: AppSettingsPage,
 });
 
-function placeholder<const TPath extends string>(
-  path: TPath,
-  props: { title: string; icon: LucideIcon; emptyTitle: string; description: string },
-) {
-  return createRoute({
-    getParentRoute: () => appRoute,
-    path,
-    component: () => <PlaceholderPage {...props} />,
-  });
-}
+const usersRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/users",
+  beforeLoad: ({ context }) => requireManager(context.user),
+  component: function UsersRouteComponent() {
+    const { user } = usersRoute.useRouteContext();
+    return <UsersPage user={user} />;
+  },
+});
+
+const inviteRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/invite/$token",
+  component: function InviteRouteComponent() {
+    const { token } = inviteRoute.useParams();
+    return <InvitePage token={token} />;
+  },
+});
 
 const routeTree = rootRoute.addChildren([
   setupRoute,
   loginRoute,
+  inviteRoute,
   appRoute.addChildren([
     dashboardRoute,
     appsRoute,
@@ -220,21 +287,15 @@ const routeTree = rootRoute.addChildren([
       appDomainsRoute,
       appSettingsRoute,
     ]),
-    placeholder("/databases", {
-      title: "Databases",
-      icon: Database,
-      emptyTitle: "No databases yet",
-      description:
-        "Spin up PostgreSQL, MySQL, Redis or MongoDB in one click and connect it to an app.",
-    }),
+    databasesRoute,
+    databaseDetailRoute.addChildren([
+      databaseOverviewRoute,
+      databaseDataRoute,
+      databaseConsoleRoute,
+      databaseBackupsRoute,
+    ]),
     domainsRoute,
-    placeholder("/users", {
-      title: "Users",
-      icon: Users,
-      emptyTitle: "Just you for now",
-      description:
-        "Invite friends or teammates with a one-time link and choose what each app lets them do.",
-    }),
+    usersRoute,
     serverRoute,
     accountRoute,
   ]),

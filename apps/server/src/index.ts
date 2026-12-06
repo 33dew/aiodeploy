@@ -1,28 +1,37 @@
 import { randomBytes } from "node:crypto";
 import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import { serve } from "@hono/node-server";
 import { createApp } from "./app.ts";
 import { loadConfig } from "./config.ts";
 import { openDatabase } from "./db/index.ts";
 import { DockerClient } from "./docker/client.ts";
 import { resolveDockerSocket } from "./docker/socket.ts";
+import { fetchRelease } from "./lib/releases.ts";
 import { createSecretBox, loadOrCreateSecretKey } from "./lib/secret-box.ts";
 import { createSystemMonitor } from "./lib/system-monitor.ts";
 import { publicDir } from "./paths.ts";
 import { hasUsers } from "./routes/setup.ts";
+import { createDockerDatabaseDriver } from "./runtime/database-driver.ts";
 import { createDockerDriver } from "./runtime/docker-driver.ts";
 import { createAppService } from "./services/apps.ts";
 import { adminListenFrom, createCaddyClient } from "./services/caddy.ts";
+import { createBackupService } from "./services/database-backups.ts";
+import { createDatabaseService } from "./services/databases.ts";
 import { createDomainProbe } from "./services/domain-checks.ts";
 import { createDomainService, panelUpstreamFor } from "./services/domains.ts";
 import { createFileService } from "./services/files.ts";
 import { createAddressResolver } from "./services/network.ts";
+import { createUpdateChecker } from "./services/updates.ts";
 import { createUsageCollector } from "./services/usage-collector.ts";
 import { createWorkspace } from "./services/workspace.ts";
 import { VERSION } from "./version.ts";
 
 const USAGE_INTERVAL_MS = 5000;
 const DOMAIN_INTERVAL_MS = 30_000;
+const BACKUP_INTERVAL_MS = 10 * 60_000;
+const UPDATE_INTERVAL_MS = 12 * 60 * 60_000;
+const UPDATE_FIRST_CHECK_MS = 30_000;
 
 const config = loadConfig();
 mkdirSync(config.dataDir, { recursive: true, mode: 0o700 });
@@ -37,18 +46,39 @@ const monitor = createSystemMonitor();
 monitor.start();
 
 const dockerSocket = resolveDockerSocket();
-const driver = createDockerDriver(new DockerClient(dockerSocket));
+const dockerClient = new DockerClient(dockerSocket);
+const driver = createDockerDriver(dockerClient);
 const usage = createUsageCollector(driver);
 const workspace = createWorkspace(config.dataDir);
 const files = createFileService(workspace);
+const secrets = createSecretBox(loadOrCreateSecretKey(config.dataDir));
 const apps = createAppService({
   workspace,
   db: database.db,
   driver,
-  secrets: createSecretBox(loadOrCreateSecretKey(config.dataDir)),
+  secrets,
   usage,
 });
 apps.markInterruptedDeployments();
+const databaseDriver = createDockerDatabaseDriver(dockerClient);
+const databases = createDatabaseService({
+  db: database.db,
+  runtime: driver,
+  driver: databaseDriver,
+  secrets,
+  apps,
+});
+const backups = createBackupService({
+  db: database.db,
+  driver: databaseDriver,
+  secrets,
+  directory: join(config.dataDir, "backups", "databases"),
+});
+await backups.markInterrupted();
+const backupTimer = setInterval(() => {
+  backups.tick().catch((error: unknown) => console.error("Scheduled backups failed", error));
+}, BACKUP_INTERVAL_MS);
+backupTimer.unref();
 
 const domains = createDomainService({
   db: database.db,
@@ -69,16 +99,28 @@ const usageTimer = setInterval(() => {
 }, USAGE_INTERVAL_MS);
 usageTimer.unref();
 
+const updates = createUpdateChecker({
+  current: VERSION,
+  enabled: config.updateCheck,
+  fetchLatest: () => fetchRelease(config.repo, undefined, `aiodeploy/${VERSION}`),
+});
+setTimeout(() => void updates.check(), UPDATE_FIRST_CHECK_MS).unref();
+setInterval(() => void updates.check(), UPDATE_INTERVAL_MS).unref();
+
 const { app, injectWebSocket } = createApp({
   db: database.db,
   config,
   setupToken,
   monitor,
+  secrets,
   driver,
   apps,
+  databases,
+  backups,
   domains,
   files,
   workspace,
+  updates,
   webUiDir,
 });
 
@@ -103,7 +145,11 @@ const server = serve({ fetch: app.fetch, hostname: config.host, port: config.por
         : `Docker not available at ${dockerSocket}: ${status.error}`,
     );
   });
-  apps.reconcile().catch((error: unknown) => console.error("Reconcile failed", error));
+  databases
+    .reconcile()
+    .catch((error: unknown) => console.error("Database reconcile failed", error))
+    .then(() => apps.reconcile())
+    .catch((error: unknown) => console.error("Reconcile failed", error));
   if (config.caddyUrl) {
     domains.sync().then(() => {
       const proxy = domains.proxyStatus();
@@ -127,6 +173,7 @@ function shutdown(signal: string) {
   monitor.stop();
   clearInterval(usageTimer);
   clearInterval(domainTimer);
+  clearInterval(backupTimer);
   server.close(() => {
     database.close();
     process.exit(0);

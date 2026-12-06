@@ -4,9 +4,11 @@ import { Plus, Search } from "lucide-react";
 import { formatPercent } from "@/lib/format";
 import { memoryPercent, serverHealth } from "@/lib/health";
 import { serverStatsQuery } from "@/lib/queries";
+import { useIsManager } from "./current-user";
 import { buttonClass } from "./ui/button";
 
 export function Topbar({ crumbs, onSearch }: { crumbs: string[]; onSearch: () => void }) {
+  const manager = useIsManager();
   const stats = useQuery(serverStatsQuery);
   const health = serverHealth(stats.data?.stats, stats.isError);
 
@@ -50,10 +52,12 @@ export function Topbar({ crumbs, onSearch }: { crumbs: string[]; onSearch: () =>
             </span>
           ) : null}
         </Link>
-        <Link to="/apps/new" className={buttonClass({ variant: "pri" })}>
-          <Plus strokeWidth={2} />
-          New app
-        </Link>
+        {manager ? (
+          <Link to="/apps/new" className={buttonClass({ variant: "pri" })}>
+            <Plus strokeWidth={2} />
+            New app
+          </Link>
+        ) : null}
       </div>
     </header>
   );

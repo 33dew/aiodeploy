@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { access, mkdir, readdir, realpath, rename, rm } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 import {
+  APP_PERMISSIONS,
   type AppDetail,
   type AppSource,
   type AppSourceView,
@@ -35,6 +36,7 @@ import { createTarStream, TarLimitError } from "../lib/tar.ts";
 import { extractZip, ZipError } from "../lib/zip.ts";
 import type { ContainerState, RuntimeDriver } from "../runtime/types.ts";
 import { planBuild } from "./build-plan.ts";
+import { linkedDatabases, linkedEnv } from "./database-env.ts";
 import { gitFetcher, type SourceFetcher } from "./git.ts";
 import { allocatePort, type PortProbe, probePort } from "./ports.ts";
 import type { UsageCollector } from "./usage-collector.ts";
@@ -566,7 +568,10 @@ export function createAppService({
           })
           .where(eq(deployments.id, deployment.id))
           .run();
-        const env = Object.fromEntries(readEnv(app.id).map((item) => [item.key, item.value]));
+        const env = {
+          ...linkedEnv(db, secrets, app.id),
+          ...Object.fromEntries(readEnv(app.id).map((item) => [item.key, item.value])),
+        };
         await workspace.ensureApp(app.id, current.sourceType !== "image");
         await driver.deploy({
           app: findApp(app.id),
@@ -671,7 +676,13 @@ export function createAppService({
     async get(id: string): Promise<AppDetail> {
       const app = findApp(id);
       const base = await summary(app);
-      return { ...base, history: usage.history(app.id), containerName: driver.containerName(app) };
+      return {
+        ...base,
+        history: usage.history(app.id),
+        containerName: driver.containerName(app),
+        databases: linkedDatabases(db, app.id),
+        permissions: [...APP_PERMISSIONS],
+      };
     },
 
     async create(input: CreateAppInput & { env: EnvVar[]; source: AppSource }, userId: string) {
@@ -877,6 +888,25 @@ export function createAppService({
         reuseCurrent: true,
       });
       return { app: await summary(findApp(id)), deploymentId };
+    },
+
+    applyLinkedEnv(id: string, userId: string | null): string | null {
+      const app = findApp(id);
+      if (app.desiredState !== "running") {
+        return null;
+      }
+      const pending = inFlight.get(id);
+      if (pending) {
+        pending.promise
+          .then(() => {
+            if (!inFlight.has(id) && findApp(id).desiredState === "running") {
+              startDeployment(findApp(id), "settings", userId, { reuseCurrent: true });
+            }
+          })
+          .catch(() => undefined);
+        return null;
+      }
+      return startDeployment(app, "settings", userId, { reuseCurrent: true });
     },
 
     deployments(id: string, limit = 50): DeploymentSummary[] {

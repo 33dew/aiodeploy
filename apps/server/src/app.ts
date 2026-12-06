@@ -3,16 +3,20 @@ import { createNodeWebSocket } from "@hono/node-ws";
 import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import type { AppDeps, AppEnv } from "./context.ts";
+import { permissionsFor } from "./lib/access.ts";
 import { AppError } from "./lib/errors.ts";
 import { originCheck, sessionLoader } from "./middleware.ts";
 import { appRoutes } from "./routes/apps.ts";
 import { auditRoutes } from "./routes/audit.ts";
 import { authRoutes } from "./routes/auth.ts";
+import { databaseRoutes } from "./routes/databases.ts";
 import { domainRoutes } from "./routes/domains.ts";
 import { healthRoutes } from "./routes/health.ts";
+import { inviteRoutes } from "./routes/invites.ts";
 import { serverRoutes } from "./routes/server.ts";
 import { setupRoutes } from "./routes/setup.ts";
 import { uploadRoutes } from "./routes/uploads.ts";
+import { userRoutes } from "./routes/users.ts";
 import { mountWebUi } from "./static.ts";
 import { appLogsSocket } from "./ws/app-logs.ts";
 
@@ -37,7 +41,21 @@ export function createApp(options: CreateAppOptions) {
     .route("/server", serverRoutes(deps))
     .route("/uploads", uploadRoutes(deps))
     .route("/domains", domainRoutes(deps))
-    .route("/apps", appRoutes(deps, appLogsSocket(upgradeWebSocket, deps.apps, deps.driver)))
+    .route("/databases", databaseRoutes(deps))
+    .route(
+      "/apps",
+      appRoutes(
+        deps,
+        appLogsSocket(upgradeWebSocket, deps.apps, deps.driver, (c) => {
+          const auth = c.get("auth");
+          return auth
+            ? permissionsFor(deps.db, auth.user, c.req.param("id") ?? "").includes("console")
+            : false;
+        }),
+      ),
+    )
+    .route("/users", userRoutes(deps))
+    .route("/invites", inviteRoutes(deps))
     .all("*", (c) => c.json(errorBody("not_found", "Not found"), 404));
 
   app.use(secureHeaders());

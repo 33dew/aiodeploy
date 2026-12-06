@@ -11,7 +11,8 @@ import type {
 } from "./types.ts";
 
 const APP_LABEL = "dev.aiodeploy.app";
-const MANAGED_LABEL = "dev.aiodeploy.managed";
+export const MANAGED_LABEL = "dev.aiodeploy.managed";
+export const APP_NETWORK = "aiodeploy";
 
 function parseDockerTime(value: string | undefined): number | null {
   if (!value || value.startsWith("0001-")) {
@@ -57,6 +58,7 @@ export function createDockerDriver(client: DockerClient): RuntimeDriver {
       ...(portKey ? { ExposedPorts: { [portKey]: {} } } : {}),
       HostConfig: {
         Init: true,
+        NetworkMode: APP_NETWORK,
         ...(dataDir ? { Binds: [`${dataDir}:/data`] } : {}),
         RestartPolicy: app.autoRestart
           ? { Name: "on-failure", MaximumRetryCount: 5 }
@@ -206,6 +208,7 @@ export function createDockerDriver(client: DockerClient): RuntimeDriver {
 
     async deploy({ app, imageRef, env, dataDir, log }: DeployOptions) {
       log(`Replacing container ${containerName(app)}`);
+      await client.ensureNetwork(APP_NETWORK, { [MANAGED_LABEL]: "true" });
       await removeIfExists(app);
       await client.createContainer(containerName(app), containerSpec(app, imageRef, env, dataDir));
       if (app.desiredState === "running") {

@@ -6,7 +6,8 @@ import { sourceLabel } from "@/lib/apps";
 import { appsQuery } from "@/lib/queries";
 import { setThemePreference } from "@/lib/theme";
 import { cn } from "@/lib/utils";
-import { accountItem, navItems } from "./nav-items";
+import { isManagerRole, useCurrentUser } from "./current-user";
+import { accountItem, navItemsFor } from "./nav-items";
 
 type Command = {
   id: string;
@@ -25,6 +26,7 @@ export function CommandPalette({
   onLogout: () => void;
 }) {
   const navigate = useNavigate();
+  const user = useCurrentUser();
   const apps = useQuery(appsQuery);
   const appList = apps.data?.apps;
   const [query, setQuery] = useState("");
@@ -34,21 +36,25 @@ export function CommandPalette({
 
   const commands = useMemo<Command[]>(
     () => [
-      ...[...navItems, accountItem].map((item) => ({
+      ...[...navItemsFor(user.role), accountItem].map((item) => ({
         id: `go:${item.to}`,
         label: `Go to ${item.label}`,
         group: "Page",
         icon: item.icon,
         run: () => void navigate({ to: item.to }),
       })),
-      {
-        id: "app:new",
-        label: "Deploy a new app",
-        group: "Apps",
-        icon: Plus,
-        keywords: "create new app docker bot",
-        run: () => void navigate({ to: "/apps/new" }),
-      },
+      ...(isManagerRole(user.role)
+        ? [
+            {
+              id: "app:new",
+              label: "Deploy a new app",
+              group: "Apps",
+              icon: Plus,
+              keywords: "create new app docker bot",
+              run: () => void navigate({ to: "/apps/new" }),
+            },
+          ]
+        : []),
       ...(appList ?? []).map((app) => ({
         id: `app:${app.id}`,
         label: `Open ${app.name}`,
@@ -90,7 +96,7 @@ export function CommandPalette({
         run: onLogout,
       },
     ],
-    [navigate, onLogout, appList],
+    [navigate, onLogout, appList, user.role],
   );
 
   const results = useMemo(() => {

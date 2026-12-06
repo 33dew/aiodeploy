@@ -36,6 +36,27 @@
       "when": 1796520050446,
       "tag": "0004_domains",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796525506627,
+      "tag": "0005_databases",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796527067905,
+      "tag": "0006_database-backups",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1796528941753,
+      "tag": "0007_users-access",
+      "breakpoints": true
     }
   ]
 }

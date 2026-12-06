@@ -229,9 +229,9 @@ Panel z konsolą, plikami i dostępem do Dockera = de facto root na serwerze. Za
 
 ### Etap 3 — domeny, SSL, instalator (tydzień 6)
 
-- [ ] Integracja z Caddy admin API, sprawdzanie DNS
-- [ ] `install.sh` + CLI `aio`
-- [ ] Release w GitHub Actions (tarball amd64/arm64)
+- [x] Integracja z Caddy admin API, sprawdzanie DNS
+- [x] `install.sh` + CLI `aio`
+- [x] Release w GitHub Actions (tarball amd64/arm64)
 
 **Gotowe gdy:** na świeżym VPS jedna komenda → panel na `https://panel.twojadomena.pl` → strona na `https://strona.twojadomena.pl`.
 
@@ -239,9 +239,9 @@ Panel z konsolą, plikami i dostępem do Dockera = de facto root na serwerze. Za
 
 ### Etap 4 — bazy danych i użytkownicy (tygodnie 7–8)
 
-- [ ] Postgres/MySQL/Redis/Mongo jednym kliknięciem, „podłącz do apki”
-- [ ] Backup/restore, konsola SQL
-- [ ] Zaproszenia, role, uprawnienia per apka, 2FA, audyt log
+- [x] Postgres/MySQL/Redis/Mongo jednym kliknięciem, „podłącz do apki”, reset hasła
+- [x] Backup/restore (ręczne i nocne z retencją, pobieranie, kopia bezpieczeństwa przed restore), konsola SQL/Mongo/Redis, przeglądarka tabel z filtrami, sortowaniem i paginacją
+- [x] Zaproszenia, role, uprawnienia per apka, 2FA, audyt log
 
 ### Etap 5 — tryb natywny (tygodnie 9–10)
 
@@ -251,7 +251,7 @@ Panel z konsolą, plikami i dostępem do Dockera = de facto root na serwerze. Za
 ### Etap 6 — dopracowanie
 
 - [ ] Webhooki GitHub (auto-deploy po pushu)
-- [ ] Automatyczne backupy (lokalnie + S3)
+- [ ] Backupy na S3 (lokalne nocne backupy baz są w etapie 4)
 - [ ] Powiadomienia Discord, `aio update` z migracjami
 - [ ] docker-compose jako typ apki
 

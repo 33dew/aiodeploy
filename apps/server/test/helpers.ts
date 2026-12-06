@@ -5,15 +5,21 @@ import { SESSION_COOKIE } from "@aiodeploy/shared";
 import { createApp } from "../src/app.ts";
 import { loadConfig } from "../src/config.ts";
 import { openDatabase } from "../src/db/index.ts";
+import type { Release } from "../src/lib/releases.ts";
 import { createSecretBox } from "../src/lib/secret-box.ts";
 import { createSystemMonitor } from "../src/lib/system-monitor.ts";
 import { createAppService } from "../src/services/apps.ts";
+import { createBackupService } from "../src/services/database-backups.ts";
+import { createDatabaseService } from "../src/services/databases.ts";
 import { createDomainService } from "../src/services/domains.ts";
 import { createFileService } from "../src/services/files.ts";
 import type { SourceFetcher } from "../src/services/git.ts";
+import { createUpdateChecker } from "../src/services/updates.ts";
 import { createUsageCollector } from "../src/services/usage-collector.ts";
 import { createWorkspace } from "../src/services/workspace.ts";
+import { createFakeDatabaseDriver } from "./fake-database-driver.ts";
 import { createFakeDriver } from "./fake-driver.ts";
+import { createFakeExplorer } from "./fake-explorer.ts";
 import { createFakeCaddy, createFakeProbe, SERVER_ADDRESSES } from "./fake-proxy.ts";
 
 export const SETUP_TOKEN = "test-setup-token";
@@ -53,14 +59,36 @@ export function createTestApp() {
   const workspace = createWorkspace(dataDir);
   const files = createFileService(workspace);
   const fetcher = createFakeFetcher();
+  const secrets = createSecretBox(Buffer.alloc(32, 7));
+  const clock = { now: Date.now() };
   const apps = createAppService({
     workspace,
     fetcher,
     db: database.db,
     driver,
-    secrets: createSecretBox(Buffer.alloc(32, 7)),
+    secrets,
     usage,
     probe: async () => true,
+  });
+  const databaseDriver = createFakeDatabaseDriver();
+  const explorer = createFakeExplorer();
+  const databases = createDatabaseService({
+    db: database.db,
+    runtime: driver,
+    driver: databaseDriver,
+    secrets,
+    apps,
+    explorer: explorer.factory,
+    probe: async () => true,
+    log: () => undefined,
+  });
+  const backups = createBackupService({
+    db: database.db,
+    driver: databaseDriver,
+    secrets,
+    directory: join(dataDir, "backups", "databases"),
+    now: () => clock.now,
+    log: () => undefined,
   });
   const caddy = createFakeCaddy();
   const probe = createFakeProbe();
@@ -74,16 +102,37 @@ export function createTestApp() {
     acmeEmail: undefined,
     log: () => undefined,
   });
+  const releases = {
+    latest: { tag_name: "v0.1.0", assets: [], body: null, html_url: undefined } as Release,
+    calls: 0,
+    fail: null as string | null,
+  };
+  const updates = createUpdateChecker({
+    current: "0.1.0",
+    enabled: true,
+    now: () => clock.now,
+    fetchLatest: async () => {
+      releases.calls += 1;
+      if (releases.fail) {
+        throw new Error(releases.fail);
+      }
+      return releases.latest;
+    },
+  });
   const { app } = createApp({
     db: database.db,
     config,
     setupToken,
     monitor: createSystemMonitor(),
+    secrets,
     driver,
     apps,
+    databases,
+    backups,
     domains,
     files,
     workspace,
+    updates,
   });
 
   async function request(
@@ -127,6 +176,13 @@ export function createTestApp() {
     db: database.db,
     driver,
     apps,
+    databases,
+    databaseDriver,
+    backups,
+    clock,
+    releases,
+    updates,
+    explorer,
     domains,
     caddy,
     probe,

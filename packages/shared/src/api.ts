@@ -57,3 +57,16 @@ export type ServerStats = {
 };
 
 export type ServerStatsResponse = { stats: ServerStats; version: string };
+
+export type UpdateInfo = {
+  enabled: boolean;
+  current: string;
+  latest: string | null;
+  available: boolean;
+  notes: string[];
+  url: string | null;
+  checkedAt: number | null;
+  error: string | null;
+};
+
+export type UpdateResponse = { update: UpdateInfo };

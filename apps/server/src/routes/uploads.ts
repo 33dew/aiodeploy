@@ -3,15 +3,19 @@ import { rm } from "node:fs/promises";
 import type { UploadResponse } from "@aiodeploy/shared";
 import { Hono } from "hono";
 import type { AppDeps, AppEnv } from "../context.ts";
+import { hasAnyAppPermission } from "../lib/access.ts";
 import { writeBodyToFile } from "../lib/body.ts";
 import { AppError } from "../lib/errors.ts";
 import { isZipFile } from "../lib/zip.ts";
-import { requireRole } from "../middleware.ts";
+import { authOf, requireAuth } from "../middleware.ts";
 
 const MAX_ZIP_BYTES = 200 * 1024 * 1024;
 
-export function uploadRoutes({ workspace }: AppDeps) {
-  return new Hono<AppEnv>().use(requireRole("owner", "admin")).post("/", async (c) => {
+export function uploadRoutes({ db, workspace }: AppDeps) {
+  return new Hono<AppEnv>().use(requireAuth).post("/", async (c) => {
+    if (!hasAnyAppPermission(db, authOf(c).user, "settings")) {
+      throw new AppError(403, "forbidden", "You do not have permission to do this");
+    }
     await workspace.ensureUploads();
     await workspace.cleanupUploads();
     const uploadId = randomUUID();

@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 import { z } from "zod";
+import { DEFAULT_REPO } from "./lib/releases.ts";
 
 const booleanFromEnv = z
   .enum(["true", "false", "1", "0"])
@@ -18,6 +19,11 @@ const envSchema = z.object({
     .optional()
     .or(z.literal("").transform(() => undefined)),
   AIO_PUBLIC_IP: z.string().optional(),
+  AIO_REPO: z
+    .string()
+    .regex(/^[\w.-]+\/[\w.-]+$/)
+    .default(DEFAULT_REPO),
+  AIO_UPDATE_CHECK: booleanFromEnv.optional(),
 });
 
 export type Config = {
@@ -32,6 +38,8 @@ export type Config = {
   caddyUrl: string | null;
   acmeEmail: string | undefined;
   publicIps: string[];
+  repo: string;
+  updateCheck: boolean;
 };
 
 export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
@@ -64,5 +72,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
       .split(",")
       .map((value) => value.trim())
       .filter(Boolean),
+    repo: env.AIO_REPO,
+    updateCheck: env.AIO_UPDATE_CHECK ?? env.NODE_ENV === "production",
   };
 }

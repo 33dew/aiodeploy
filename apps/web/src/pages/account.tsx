@@ -2,6 +2,7 @@ import type { ChangePasswordInput, PublicUser } from "@aiodeploy/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LogOut, Monitor, Smartphone } from "lucide-react";
 import { type FormEvent, type ReactNode, useState } from "react";
+import { TwoFactorSettings } from "@/components/account/two-factor-settings";
 import { useLogout } from "@/components/app-shell";
 import { PasswordStrength } from "@/components/password-strength";
 import { Badge } from "@/components/ui/badge";
@@ -311,14 +312,13 @@ export function AccountPage({ user }: { user: PublicUser }) {
         </SettingsRow>
         <SettingsRow
           title="Two-factor authentication"
-          description="Required for Owners and Admins."
+          description={
+            user.role === "member"
+              ? "A code from your phone on top of your password."
+              : "Strongly recommended for owners and admins."
+          }
         >
-          <div className="flex flex-wrap items-center gap-3">
-            <Badge tone="stop">Not enabled</Badge>
-            <span className="faint" style={{ fontSize: 12.5 }}>
-              Authenticator app (TOTP) support is coming with user management.
-            </span>
-          </div>
+          <TwoFactorSettings user={user} />
         </SettingsRow>
         <SettingsRow title="Active sessions" description="Devices signed in to this panel.">
           <SessionList />

@@ -1,5 +1,5 @@
 import type { LogClientMessage, LogServerMessage } from "@aiodeploy/shared";
-import type { MiddlewareHandler } from "hono";
+import type { Context, MiddlewareHandler } from "hono";
 import type { UpgradeWebSocket, WSContext } from "hono/ws";
 import { z } from "zod";
 import type { AppEnv } from "../context.ts";
@@ -34,9 +34,11 @@ export function appLogsSocket(
   upgradeWebSocket: UpgradeWebSocket,
   apps: AppService,
   driver: RuntimeDriver,
+  canWrite: (c: Context<AppEnv>) => boolean,
 ): MiddlewareHandler<AppEnv> {
   return upgradeWebSocket((c) => {
     const appId = c.req.param("id") ?? "";
+    const writable = canWrite(c);
     const controller = new AbortController();
 
     function send(ws: WSContext, message: LogServerMessage) {
@@ -157,9 +159,14 @@ export function appLogsSocket(
           return;
         }
         const result = clientMessageSchema.safeParse(parsed);
-        if (result.success) {
-          void writeStdin(ws, result.data);
+        if (!result.success) {
+          return;
         }
+        if (!writable) {
+          send(ws, { type: "error", message: "You do not have access to the console of this app" });
+          return;
+        }
+        void writeStdin(ws, result.data);
       },
       onClose() {
         controller.abort();

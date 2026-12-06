@@ -14,6 +14,7 @@ import type {
   ServerStatsResponse,
   SessionsResponse,
   SetupStatusResponse,
+  UpdateResponse,
 } from "@aiodeploy/shared";
 import { queryOptions } from "@tanstack/react-query";
 import { ApiError, api } from "./api";
@@ -45,6 +46,13 @@ export const serverStatsQuery = queryOptions({
   queryFn: () => api<ServerStatsResponse>("/server/stats"),
   refetchInterval: 5000,
   staleTime: 4000,
+});
+
+export const updateQuery = queryOptions({
+  queryKey: ["server-update"],
+  queryFn: () => api<UpdateResponse>("/server/update"),
+  staleTime: 5 * 60_000,
+  refetchInterval: 30 * 60_000,
 });
 
 export function auditQuery(limit: number) {

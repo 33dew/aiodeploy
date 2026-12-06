@@ -5,7 +5,8 @@ import { formatPercent } from "@/lib/format";
 import { serverHealth } from "@/lib/health";
 import { serverStatsQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
-import { isActive, mobileTabs, titleFor } from "./nav-items";
+import { useCurrentUser } from "./current-user";
+import { isActive, mobileTabsFor, titleFor } from "./nav-items";
 import { Button } from "./ui/button";
 
 export function MobileHeader({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => void }) {
@@ -38,12 +39,13 @@ export function MobileHeader({ onMenu, onSearch }: { onMenu: () => void; onSearc
 
 export function MobileTabBar() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const user = useCurrentUser();
   return (
     <nav
       aria-label="Primary"
       className="flex border-t bg-s1 pb-[max(18px,env(safe-area-inset-bottom))]"
     >
-      {mobileTabs.map((item) => (
+      {mobileTabsFor(user.role).map((item) => (
         <Link
           key={item.to}
           to={item.to}

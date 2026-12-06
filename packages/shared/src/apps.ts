@@ -1,4 +1,6 @@
 import { z } from "zod";
+import type { LinkedDatabase } from "./databases.ts";
+import type { AppPermission } from "./users.ts";
 
 export const APP_TEMPLATES = ["docker-image", "discord-bot", "node", "python", "static"] as const;
 export const AVAILABLE_TEMPLATES = APP_TEMPLATES;
@@ -245,8 +247,10 @@ export type AppSummary = {
 };
 
 export type AppDetail = AppSummary & {
+  permissions: AppPermission[];
   history: { cpu: number[]; memory: number[] };
   containerName: string;
+  databases: LinkedDatabase[];
 };
 
 export type DockerStatus = { available: boolean; version: string | null; error: string | null };

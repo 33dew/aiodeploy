@@ -1,15 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { useIsManager } from "@/components/current-user";
 import { ResourceBars } from "@/components/resource-cards";
 import { Callout } from "@/components/ui/callout";
 import { PageHeader } from "@/components/ui/page-header";
+import { UpdateCard } from "@/components/update-card";
 import { describeEvent } from "@/lib/activity";
 import { formatDateTime, formatRelative, formatUptime } from "@/lib/format";
 import { auditQuery, serverNetworkQuery, serverStatsQuery } from "@/lib/queries";
 
 export function ServerPage() {
   const stats = useQuery(serverStatsQuery);
-  const audit = useQuery(auditQuery(100));
+  const manager = useIsManager();
+  const audit = useQuery({ ...auditQuery(100), enabled: manager });
   const network = useQuery(serverNetworkQuery).data;
   const [user, setUser] = useState("all");
   const server = stats.data?.stats;
@@ -47,62 +50,67 @@ export function ServerPage() {
 
       <div className="split">
         <div className="main">
-          <section className="card">
-            <div className="card-h">
-              <h2 className="h2">Audit log</h2>
-              <select
-                className="input w-auto"
-                style={{ height: 28, fontSize: 12.5 }}
-                aria-label="Filter by user"
-                value={user}
-                onChange={(event) => setUser(event.target.value)}
-              >
-                <option value="all">All users</option>
-                {users.map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="tbl" style={{ minWidth: 620 }}>
-                <thead>
-                  <tr>
-                    <th>When</th>
-                    <th>Who</th>
-                    <th>Action</th>
-                    <th>IP</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {events.map((event) => (
-                    <tr key={event.id}>
-                      <td
-                        className="faint whitespace-nowrap"
-                        title={formatDateTime(event.createdAt)}
-                      >
-                        {formatRelative(event.createdAt)}
-                      </td>
-                      <td>{event.username ?? <span className="faint">—</span>}</td>
-                      <td>{describeEvent(event).text}</td>
-                      <td className="mono faint">{event.ip ?? "—"}</td>
-                    </tr>
+          {manager ? (
+            <section className="card">
+              <div className="card-h">
+                <h2 className="h2">Audit log</h2>
+                <select
+                  className="input w-auto"
+                  style={{ height: 28, fontSize: 12.5 }}
+                  aria-label="Filter by user"
+                  value={user}
+                  onChange={(event) => setUser(event.target.value)}
+                >
+                  <option value="all">All users</option>
+                  {users.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
                   ))}
-                  {audit.data && events.length === 0 ? (
+                </select>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="tbl" style={{ minWidth: 620 }}>
+                  <thead>
                     <tr>
-                      <td colSpan={4} className="faint text-center">
-                        No events
-                      </td>
+                      <th>When</th>
+                      <th>Who</th>
+                      <th>Action</th>
+                      <th>IP</th>
                     </tr>
-                  ) : null}
-                </tbody>
-              </table>
-            </div>
-          </section>
+                  </thead>
+                  <tbody>
+                    {events.map((event) => (
+                      <tr key={event.id}>
+                        <td
+                          className="faint whitespace-nowrap"
+                          title={formatDateTime(event.createdAt)}
+                        >
+                          {formatRelative(event.createdAt)}
+                        </td>
+                        <td>{event.username ?? <span className="faint">—</span>}</td>
+                        <td>{describeEvent(event).text}</td>
+                        <td className="mono faint">{event.ip ?? "—"}</td>
+                      </tr>
+                    ))}
+                    {audit.data && events.length === 0 ? (
+                      <tr>
+                        <td colSpan={4} className="faint text-center">
+                          No events
+                        </td>
+                      </tr>
+                    ) : null}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          ) : (
+            <section className="card card-b faint">The audit log is visible to admins.</section>
+          )}
         </div>
 
         <aside className="side">
+          {manager ? <UpdateCard /> : null}
           <section className="card card-b">
             <dl className="kv">
               <dt>Public IP</dt>
@@ -134,10 +142,14 @@ export function ServerPage() {
               </dd>
               <dt>Timezone</dt>
               <dd>{server?.timezone ?? "—"}</dd>
-              <dt>Panel version</dt>
-              <dd className="mono" style={{ fontSize: 12 }}>
-                {stats.data ? `v${stats.data.version}` : "—"}
-              </dd>
+              {manager ? null : (
+                <>
+                  <dt>Panel version</dt>
+                  <dd className="mono" style={{ fontSize: 12 }}>
+                    {stats.data ? `v${stats.data.version}` : "—"}
+                  </dd>
+                </>
+              )}
             </dl>
           </section>
           <section className="card card-b flex flex-col gap-1.5">

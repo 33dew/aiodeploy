@@ -7,8 +7,9 @@ import { serverHealth } from "@/lib/health";
 import { serverStatsQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { LogoMark } from "./logo";
-import { isActive, navItems } from "./nav-items";
+import { isActive, navItemsFor } from "./nav-items";
 import { Button } from "./ui/button";
+import { UpdateNotice } from "./update-card";
 
 export function Sidebar({ user, onClose }: { user: PublicUser; onClose?: () => void }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -55,7 +56,7 @@ export function Sidebar({ user, onClose }: { user: PublicUser; onClose?: () => v
       </Link>
 
       <div className="flex flex-col gap-0.5">
-        {navItems.map((item) => (
+        {navItemsFor(user.role).map((item) => (
           <Link
             key={item.to}
             to={item.to}
@@ -69,6 +70,8 @@ export function Sidebar({ user, onClose }: { user: PublicUser; onClose?: () => v
       </div>
 
       <div className="flex-1" />
+
+      <UpdateNotice />
 
       <Link
         to="/account"

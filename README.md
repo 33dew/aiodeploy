@@ -159,14 +159,16 @@ installer        install.sh, CLI aio, unit systemd
 <details>
 <summary>Zmienne środowiskowe</summary>
 
-| Zmienna           | Domyślnie                                  | Opis                                                          |
-| ----------------- | ------------------------------------------ | ------------------------------------------------------------- |
-| `AIO_HOST`        | `127.0.0.1`                                | adres nasłuchu                                                |
-| `AIO_PORT`        | `3000`                                     | port                                                          |
-| `AIO_DATA_DIR`    | `.data` (dev), `/var/lib/aiodeploy` (prod) | katalog z bazą i danymi                                       |
-| `AIO_PUBLIC_URL`  | brak                                       | publiczny adres panelu; `https://` włącza ciasteczka `Secure` |
-| `AIO_TRUST_PROXY` | `false`                                    | ufaj `X-Forwarded-*` (panel za Caddy)                         |
-| `AIO_CADDY_URL`   | `http://127.0.0.1:2019` (prod), brak (dev) | admin API Caddy; `off` wyłącza integrację                     |
+| Zmienna            | Domyślnie                                  | Opis                                                                      |
+| ------------------ | ------------------------------------------ | ------------------------------------------------------------------------- |
+| `AIO_HOST`         | `127.0.0.1`                                | adres nasłuchu                                                            |
+| `AIO_PORT`         | `3000`                                     | port                                                                      |
+| `AIO_DATA_DIR`     | `.data` (dev), `/var/lib/aiodeploy` (prod) | katalog z bazą i danymi                                                   |
+| `AIO_PUBLIC_URL`   | brak                                       | publiczny adres panelu; `https://` włącza ciasteczka `Secure`             |
+| `AIO_TRUST_PROXY`  | `false`                                    | ufaj `X-Forwarded-*` (panel za Caddy)                                     |
+| `AIO_CADDY_URL`    | `http://127.0.0.1:2019` (prod), brak (dev) | admin API Caddy; `off` wyłącza integrację                                 |
+| `AIO_REPO`         | `33dew/aiodeploy`                          | repozytorium GitHub z wydaniami (`aio update` i sprawdzanie aktualizacji) |
+| `AIO_UPDATE_CHECK` | `true` (prod), `false` (dev)               | co 12 h sprawdzaj, czy jest nowa wersja panelu                            |
 
 </details>
 

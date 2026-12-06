@@ -1,5 +1,7 @@
+import { once } from "node:events";
 import http from "node:http";
-import type { Duplex, Readable } from "node:stream";
+import type { Duplex, Readable, Writable } from "node:stream";
+import { DockerStreamDemuxer } from "./demux.ts";
 
 export class DockerApiError extends Error {
   constructor(
@@ -40,8 +42,11 @@ export type ContainerInspect = {
     FinishedAt: string;
     Error: string;
     OOMKilled: boolean;
+    Health?: { Status: string };
   };
 };
+
+export type ExecResult = { exitCode: number; stdout: string; stderr: string };
 
 export type ContainerStats = {
   cpu_stats?: {
@@ -87,12 +92,15 @@ function buildPath(path: string, query?: Query): string {
 }
 
 export class DockerClient {
+  private readonly agent = new http.Agent({ keepAlive: false });
+
   constructor(private readonly socketPath: string) {}
 
   private open(method: string, path: string, options: RequestOptions = {}) {
     return new Promise<http.IncomingMessage>((resolve, reject) => {
       const payload = options.body === undefined ? undefined : JSON.stringify(options.body);
       const request = http.request({
+        agent: this.agent,
         socketPath: this.socketPath,
         method,
         path: buildPath(path, options.query),
@@ -104,7 +112,9 @@ export class DockerClient {
       });
       request.on("response", resolve);
       request.on("error", reject);
-      request.on("timeout", () => request.destroy(new Error("Docker request timed out")));
+      if (options.timeoutMs) {
+        request.on("timeout", () => request.destroy(new Error("Docker request timed out")));
+      }
       request.end(payload);
     });
   }
@@ -203,6 +213,7 @@ export class DockerClient {
     return new Promise((resolve, reject) => {
       let imageId: string | null = null;
       const request = http.request({
+        agent: this.agent,
         socketPath: this.socketPath,
         method: "POST",
         path: buildPath("/build", {
@@ -331,9 +342,184 @@ export class DockerClient {
     });
   }
 
+  async ensureNetwork(name: string, labels: Record<string, string>): Promise<void> {
+    try {
+      await this.request("GET", `/networks/${encodeURIComponent(name)}`);
+      return;
+    } catch (error) {
+      if (!(error instanceof DockerApiError && error.statusCode === 404)) {
+        throw error;
+      }
+    }
+    try {
+      await this.request("POST", "/networks/create", {
+        body: { Name: name, Driver: "bridge", Labels: labels },
+      });
+    } catch (error) {
+      if (!(error instanceof DockerApiError && error.statusCode === 409)) {
+        throw error;
+      }
+    }
+  }
+
+  async createVolume(name: string, labels: Record<string, string>): Promise<void> {
+    await this.request("POST", "/volumes/create", { body: { Name: name, Labels: labels } });
+  }
+
+  async removeVolume(name: string): Promise<void> {
+    try {
+      await this.request("DELETE", `/volumes/${encodeURIComponent(name)}`, {
+        query: { force: true },
+      });
+    } catch (error) {
+      if (!(error instanceof DockerApiError && error.statusCode === 404)) {
+        throw error;
+      }
+    }
+  }
+
+  async volumeSizes(): Promise<Map<string, number>> {
+    const result = await this.request<{
+      Volumes?: { Name: string; UsageData?: { Size?: number } }[] | null;
+    }>("GET", "/system/df", { query: { type: "volume" }, timeoutMs: 20_000 });
+    const sizes = new Map<string, number>();
+    for (const volume of result.Volumes ?? []) {
+      const size = volume.UsageData?.Size;
+      if (typeof size === "number" && size >= 0) {
+        sizes.set(volume.Name, size);
+      }
+    }
+    return sizes;
+  }
+
+  async exec(
+    id: string,
+    cmd: string[],
+    options: { env?: string[]; timeoutMs?: number } = {},
+  ): Promise<ExecResult> {
+    const created = await this.request<{ Id: string }>(
+      "POST",
+      `/containers/${encodeURIComponent(id)}/exec`,
+      {
+        body: {
+          AttachStdout: true,
+          AttachStderr: true,
+          Cmd: cmd,
+          ...(options.env ? { Env: options.env } : {}),
+        },
+      },
+    );
+    const response = await this.stream("POST", `/exec/${created.Id}/start`, {
+      body: { Detach: false, Tty: false },
+      timeoutMs: options.timeoutMs ?? 60_000,
+    });
+    const demuxer = new DockerStreamDemuxer();
+    const output = { stdout: [] as Buffer[], stderr: [] as Buffer[] };
+    for await (const chunk of response) {
+      for (const frame of demuxer.push(chunk as Buffer)) {
+        output[frame.stream].push(frame.data);
+      }
+    }
+    const inspect = await this.request<{ ExitCode: number | null }>(
+      "GET",
+      `/exec/${created.Id}/json`,
+    );
+    return {
+      exitCode: inspect.ExitCode ?? -1,
+      stdout: Buffer.concat(output.stdout).toString("utf8"),
+      stderr: Buffer.concat(output.stderr).toString("utf8"),
+    };
+  }
+
+  async execToStream(
+    id: string,
+    cmd: string[],
+    output: Writable,
+    options: { env?: string[] } = {},
+  ): Promise<{ exitCode: number; stderr: string }> {
+    const created = await this.request<{ Id: string }>(
+      "POST",
+      `/containers/${encodeURIComponent(id)}/exec`,
+      {
+        body: {
+          AttachStdout: true,
+          AttachStderr: true,
+          Cmd: cmd,
+          ...(options.env ? { Env: options.env } : {}),
+        },
+      },
+    );
+    const response = await this.stream("POST", `/exec/${created.Id}/start`, {
+      body: { Detach: false, Tty: false },
+    });
+    const demuxer = new DockerStreamDemuxer();
+    let stderr = "";
+    for await (const chunk of response) {
+      for (const frame of demuxer.push(chunk as Buffer)) {
+        if (frame.stream === "stderr") {
+          stderr = (stderr + frame.data.toString("utf8")).slice(-8192);
+        } else if (!output.write(frame.data)) {
+          await once(output, "drain");
+        }
+      }
+    }
+    const inspect = await this.request<{ ExitCode: number | null }>(
+      "GET",
+      `/exec/${created.Id}/json`,
+    );
+    return { exitCode: inspect.ExitCode ?? -1, stderr };
+  }
+
+  putArchive(id: string, path: string, archive: Readable): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const request = http.request({
+        agent: this.agent,
+        socketPath: this.socketPath,
+        method: "PUT",
+        path: buildPath(`/containers/${encodeURIComponent(id)}/archive`, { path }),
+        headers: { "Content-Type": "application/x-tar" },
+      });
+      request.on("error", reject);
+      request.on("response", (response) => {
+        if ((response.statusCode ?? 500) >= 400) {
+          this.fail(response).catch(reject);
+          return;
+        }
+        response.resume();
+        response.on("end", () => resolve());
+      });
+      archive.on("error", (error) => request.destroy(error));
+      archive.pipe(request);
+    });
+  }
+
+  async waitContainer(id: string): Promise<number> {
+    const result = await this.request<{ StatusCode: number }>(
+      "POST",
+      `/containers/${encodeURIComponent(id)}/wait`,
+      { timeoutMs: 10 * 60 * 1000 },
+    );
+    return result.StatusCode;
+  }
+
+  async containerLogs(id: string): Promise<string> {
+    const response = await this.stream("GET", `/containers/${encodeURIComponent(id)}/logs`, {
+      query: { stdout: true, stderr: true, tail: 50 },
+    });
+    const demuxer = new DockerStreamDemuxer();
+    let text = "";
+    for await (const chunk of response) {
+      for (const frame of demuxer.push(chunk as Buffer)) {
+        text += frame.data.toString("utf8");
+      }
+    }
+    return text;
+  }
+
   attachStdin(id: string): Promise<Duplex> {
     return new Promise((resolve, reject) => {
       const request = http.request({
+        agent: this.agent,
         socketPath: this.socketPath,
         method: "POST",
         path: buildPath(`/containers/${encodeURIComponent(id)}/attach`, {

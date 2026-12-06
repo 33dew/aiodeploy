@@ -8,5 +8,6 @@ export function toPublicUser(user: User): PublicUser {
     role: user.role,
     createdAt: user.createdAt,
     lastLoginAt: user.lastLoginAt,
+    twoFactorEnabled: user.totpEnabledAt !== null,
   };
 }

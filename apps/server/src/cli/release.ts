@@ -17,6 +17,7 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import { compareVersions, DEFAULT_REPO, fetchRelease } from "../lib/releases.ts";
 import { adminListenFrom, createCaddyClient } from "../services/caddy.ts";
 import { VERSION } from "../version.ts";
 import { cliConfig, fileEnv, healthUrl } from "./context.ts";
@@ -25,7 +26,6 @@ import { ask } from "./prompt.ts";
 import {
   capture,
   color,
-  DEFAULT_REPO,
   ENV_FILE,
   INSTALL_DIR,
   requireRoot,
@@ -38,9 +38,6 @@ const UNIT_PATH = "/etc/systemd/system/aiodeploy.service";
 const WRAPPER_PATH = "/usr/local/bin/aio";
 const KEEP_RELEASES = 2;
 
-type ReleaseAsset = { name: string; browser_download_url: string };
-type Release = { tag_name: string; assets: ReleaseAsset[]; body?: string };
-
 export function releaseArch(arch: string = process.arch): "amd64" | "arm64" {
   if (arch === "x64") {
     return "amd64";
@@ -51,33 +48,6 @@ export function releaseArch(arch: string = process.arch): "amd64" | "arm64" {
   throw new Error(`Unsupported architecture: ${arch}`);
 }
 
-export function compareVersions(a: string, b: string): number {
-  const parse = (value: string) =>
-    value
-      .replace(/^v/, "")
-      .split(/[.-]/)
-      .map((part) => (/^\d+$/.test(part) ? Number(part) : part));
-  const left = parse(a);
-  const right = parse(b);
-  for (let index = 0; index < Math.max(left.length, right.length); index += 1) {
-    const x = left[index];
-    const y = right[index];
-    if (x === undefined) {
-      return typeof y === "string" ? 1 : -1;
-    }
-    if (y === undefined) {
-      return typeof x === "string" ? -1 : 1;
-    }
-    if (x !== y) {
-      if (typeof x === "number" && typeof y === "number") {
-        return x - y;
-      }
-      return String(x).localeCompare(String(y));
-    }
-  }
-  return 0;
-}
-
 export function checksumFor(sums: string, file: string): string | null {
   for (const line of sums.split(/\r?\n/)) {
     const match = line.trim().match(/^([a-f0-9]{64})\s+\*?(.+)$/i);
@@ -86,20 +56,6 @@ export function checksumFor(sums: string, file: string): string | null {
     }
   }
   return null;
-}
-
-async function fetchRelease(repo: string, version: string | undefined): Promise<Release> {
-  const path = version
-    ? `releases/tags/${version.startsWith("v") ? version : `v${version}`}`
-    : "releases/latest";
-  const response = await fetch(`https://api.github.com/repos/${repo}/${path}`, {
-    headers: { accept: "application/vnd.github+json", "user-agent": "aiodeploy-cli" },
-    signal: AbortSignal.timeout(20_000),
-  });
-  if (!response.ok) {
-    throw new Error(`Could not read release info from ${repo} (HTTP ${response.status})`);
-  }
-  return (await response.json()) as Release;
 }
 
 async function download(url: string, destination: string): Promise<void> {
@@ -271,6 +227,18 @@ export async function uninstallCommand(flags: { purge?: boolean; yes?: boolean }
     if (ids.length > 0) {
       await capture("docker", ["rm", "-f", ...ids], 120_000);
     }
+    const volumes = await capture("docker", [
+      "volume",
+      "ls",
+      "-q",
+      "--filter",
+      "label=dev.aiodeploy.managed=true",
+    ]);
+    const volumeNames = volumes.stdout.split(/\s+/).filter(Boolean);
+    if (volumeNames.length > 0) {
+      await capture("docker", ["volume", "rm", "-f", ...volumeNames], 120_000);
+    }
+    await capture("docker", ["network", "rm", "aiodeploy"]);
     const images = await capture("docker", [
       "images",
       "-q",
@@ -288,7 +256,9 @@ export async function uninstallCommand(flags: { purge?: boolean; yes?: boolean }
     }
     rmSync(config.dataDir, { recursive: true, force: true });
     rmSync(ENV_FILE, { force: true });
-    console.log(`Removed ${ids.length} containers and ${config.dataDir}`);
+    console.log(
+      `Removed ${ids.length} containers, ${volumeNames.length} volumes and ${config.dataDir}`,
+    );
   }
 
   rmSync(UNIT_PATH, { force: true });

@@ -1,6 +1,11 @@
 import { parseArgs } from "node:util";
 import { VERSION } from "../version.ts";
-import { domainCommand, resetPasswordCommand, setupCommand } from "./accounts.ts";
+import {
+  domainCommand,
+  resetPasswordCommand,
+  resetTwoFactorCommand,
+  setupCommand,
+} from "./accounts.ts";
 import { backupCommand, logsCommand, statusCommand } from "./maintenance.ts";
 import { closePrompts } from "./prompt.ts";
 import { uninstallCommand, updateCommand } from "./release.ts";
@@ -16,6 +21,7 @@ Commands:
   setup [--domain d] [--email e] Create the owner account and set the panel address
   domain [host] [--remove]       Show, set or remove the panel domain
   reset-password <user>          Set a new password (--generate for a random one)
+  reset-2fa <user>               Turn off two-factor authentication for a locked-out user
   backup [--apps] [-o dir]       Back up the database, secret key and config
   update [--check] [--version v] Update to the latest release
   uninstall [--purge]            Remove aiodeploy (--purge also removes apps and data)
@@ -79,6 +85,8 @@ async function main(argv: string[]): Promise<void> {
       return domainCommand(rest[0], { remove: values.remove, email: values.email });
     case "reset-password":
       return resetPasswordCommand(rest[0], { generate: values.generate });
+    case "reset-2fa":
+      return resetTwoFactorCommand(rest[0]);
     case "backup":
       return backupCommand({ output: values.output, apps: values.apps });
     case "update":
