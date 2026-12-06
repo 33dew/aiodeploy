@@ -1,9 +1,8 @@
 ---
-
 title: Źródła i szablony
 description: Skąd panel bierze kod apki i jak ją buduje.
 sidebar:
-order: 1
+  order: 1
 ---
 
 Każda apka ma **szablon** (czym jest) i **źródło** (skąd bierze się kod).

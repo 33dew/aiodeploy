@@ -1,9 +1,8 @@
 ---
-
 title: Aktualizacje
 description: Jak sprawdzić i zainstalować nową wersję panelu.
 sidebar:
-order: 2
+  order: 2
 ---
 
 ## Powiadomienie w panelu

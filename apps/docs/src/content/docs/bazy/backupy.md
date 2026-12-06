@@ -1,9 +1,8 @@
 ---
-
 title: Backupy
 description: Codzienne kopie baz, pobieranie i przywracanie jednym kliknięciem.
 sidebar:
-order: 3
+  order: 3
 ---
 
 Zakładka **Backups** w szczegółach bazy zbiera wszystkie kopie: ręczne, automatyczne i te zrobione przed przywróceniem.

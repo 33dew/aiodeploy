@@ -1,9 +1,8 @@
 ---
-
 title: Użytkownicy i uprawnienia
 description: Zaproszenia linkiem, role i dostęp do wybranych apek.
 sidebar:
-order: 1
+  order: 1
 ---
 
 ## Role

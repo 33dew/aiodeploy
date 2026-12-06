@@ -1,9 +1,8 @@
 ---
-
 title: Rozwój lokalny
 description: Uruchomienie panelu i dokumentacji na własnym komputerze.
 sidebar:
-order: 2
+  order: 2
 ---
 
 Wymagania: Node 24 lub nowszy, pnpm, opcjonalnie Docker.

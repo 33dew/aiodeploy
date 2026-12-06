@@ -1,9 +1,8 @@
 ---
-
 title: Bezpieczeństwo
 description: Jak panel chroni serwer i co warto zrobić samemu.
 sidebar:
-order: 4
+  order: 4
 ---
 
 Panel ma dostęp do Dockera i plików, więc w praktyce jest rootem na serwerze. Dlatego jest zbudowany ostrożnie.

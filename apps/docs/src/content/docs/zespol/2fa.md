@@ -1,9 +1,8 @@
 ---
-
 title: Logowanie dwuskładnikowe
 description: Kody z aplikacji uwierzytelniającej i kody zapasowe.
 sidebar:
-order: 2
+  order: 2
 ---
 
 Logowanie dwuskładnikowe (2FA) wymaga przy logowaniu, oprócz hasła, 6-cyfrowego kodu z aplikacji takiej jak Google Authenticator, 1Password, Bitwarden czy Aegis.

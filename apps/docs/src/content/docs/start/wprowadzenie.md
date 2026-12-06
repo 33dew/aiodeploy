@@ -1,9 +1,8 @@
 ---
-
 title: Czym jest aiodeploy
 description: Lekki, samodzielnie hostowany panel do stawiania apek na własnym VPS.
 sidebar:
-order: 1
+  order: 1
 ---
 
 aiodeploy to panel w przeglądarce, który zamienia zwykły VPS w prywatną platformę do hostingu. Wrzucasz kod albo podajesz obraz Dockera, a panel buduje apkę, uruchamia ją w kontenerze, przydziela port, podpina domenę i załatwia certyfikat SSL.

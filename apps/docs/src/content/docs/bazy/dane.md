@@ -1,9 +1,8 @@
 ---
-
 title: Przeglądarka i konsola
 description: Podgląd tabel z filtrami i konsola zapytań w przeglądarce.
 sidebar:
-order: 2
+  order: 2
 ---
 
 ## Przeglądarka danych

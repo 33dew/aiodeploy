@@ -1,9 +1,8 @@
 ---
-
 title: Tworzenie i podłączanie
 description: Baza danych jednym kliknięciem, z gotowymi zmiennymi w apce.
 sidebar:
-order: 1
+  order: 1
 ---
 
 Bazy danych działają w osobnych kontenerach, z danymi na wolumenie, który przetrwa restarty i aktualizacje.

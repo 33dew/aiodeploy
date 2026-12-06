@@ -1,9 +1,8 @@
 ---
-
 title: Architektura
 description: Jak zbudowany jest aiodeploy, dla osób, które chcą coś zmienić.
 sidebar:
-order: 1
+  order: 1
 ---
 
 Monorepo pnpm z trzema pakietami:

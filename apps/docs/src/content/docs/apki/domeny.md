@@ -1,9 +1,8 @@
 ---
-
 title: Domeny i SSL
 description: Własna domena z darmowym certyfikatem, bez ręcznej konfiguracji.
 sidebar:
-order: 4
+  order: 4
 ---
 
 ## Dodawanie domeny
@@ -29,8 +28,6 @@ Certyfikaty odnawiają się same. Jedna apka może mieć kilka domen.
 | **error**   | nie udało się go pobrać, najczęściej przez zły DNS albo zablokowany port 80 |
 
 Panel co jakiś czas ponawia sprawdzenie. Możesz też wymusić je przyciskiem odświeżania.
-
-<br>
 
 :::caution[Cloudflare]
 Jeśli domena jest za proxy Cloudflare (pomarańczowa chmurka), panel zobaczy adresy Cloudflare zamiast serwera. Na czas pobierania certyfikatu wyłącz proxy albo ustaw w Cloudflare tryb SSL _Full (strict)_.

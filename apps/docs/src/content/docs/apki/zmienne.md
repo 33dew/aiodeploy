@@ -1,9 +1,8 @@
 ---
-
 title: Zmienne środowiskowe
 description: Sekrety i konfiguracja apki bez trzymania ich w kodzie.
 sidebar:
-order: 3
+  order: 3
 ---
 
 W zakładce **Environment** dodajesz pary klucz i wartość, np. `DISCORD_TOKEN` albo `API_KEY`. Apka widzi je jako zwykłe zmienne środowiskowe.

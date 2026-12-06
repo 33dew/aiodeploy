@@ -1,9 +1,8 @@
 ---
-
 title: Komenda aio
 description: Zarządzanie panelem z wiersza poleceń na serwerze.
 sidebar:
-order: 1
+  order: 1
 ---
 
 Instalator dodaje komendę `aio`. Większość podkomend wymaga roota, więc uruchamiaj je przez `sudo`.

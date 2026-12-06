@@ -1,9 +1,8 @@
 ---
-
 title: Konfiguracja
 description: Zmienne środowiskowe panelu i ścieżki na serwerze.
 sidebar:
-order: 3
+  order: 3
 ---
 
 Konfiguracja panelu leży w `/etc/aiodeploy/aiodeploy.env`. Po zmianie zrestartuj panel:

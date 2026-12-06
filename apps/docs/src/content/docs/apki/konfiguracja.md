@@ -1,9 +1,8 @@
 ---
-
 title: Konfiguracja
 description: Port, komenda startowa, limity zasobów i dane trwałe.
 sidebar:
-order: 2
+  order: 2
 ---
 
 Ustawienia apki znajdziesz w zakładce **Settings**. Po zapisaniu działająca apka jest od razu wdrażana ponownie z tym samym obrazem, bez budowania od nowa.

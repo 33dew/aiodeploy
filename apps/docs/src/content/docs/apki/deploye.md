@@ -1,9 +1,8 @@
 ---
-
 title: Deploye i rollback
 description: Historia wdrożeń, ponowny deploy i powrót do poprzedniej wersji.
 sidebar:
-order: 6
+  order: 6
 ---
 
 Zakładka **Deployments** pokazuje historię wdrożeń: kiedy, kto, z jakiego commita, ile trwało i pełny log budowania.

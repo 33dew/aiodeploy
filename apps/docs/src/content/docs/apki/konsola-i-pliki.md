@@ -1,9 +1,8 @@
 ---
-
 title: Konsola i pliki
 description: Logi na żywo, komendy do procesu i edycja plików bez SSH.
 sidebar:
-order: 5
+  order: 5
 ---
 
 ## Konsola

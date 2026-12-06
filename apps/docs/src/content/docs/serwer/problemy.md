@@ -1,9 +1,8 @@
 ---
-
 title: Rozwiązywanie problemów
 description: Najczęstsze kłopoty i jak je naprawić.
 sidebar:
-order: 5
+  order: 5
 ---
 
 Zacznij od:
