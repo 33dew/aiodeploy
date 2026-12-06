@@ -1,0 +1,66 @@
+---
+title: Instalacja
+description: Instalacja aiodeploy na świeżym VPS jedną komendą.
+sidebar:
+  order: 2
+---
+
+import { Aside, Steps, Tabs, TabItem } from "@astrojs/starlight/components";
+
+<Steps>
+
+1. Zaloguj się na serwer przez SSH jako root albo użytkownik z `sudo`.
+
+2. Uruchom instalator:
+
+   <Tabs>
+     <TabItem label="Bez domeny">
+       ```sh
+       curl -fsSL https://github.com/33dew/aiodeploy/releases/latest/download/install.sh | sudo bash
+       ```
+     </TabItem>
+     <TabItem label="Z domeną i HTTPS">
+       ```sh
+       curl -fsSL https://github.com/33dew/aiodeploy/releases/latest/download/install.sh \
+         | sudo bash -s -- --domain panel.twojadomena.pl --email ty@twojadomena.pl
+       ```
+       Rekord A domeny musi już wskazywać na IP serwera.
+     </TabItem>
+   </Tabs>
+
+3. Instalator stawia Dockera, Caddy i panel, ustawia firewall (porty 22, 80 i 443) i na końcu wypisuje link do założenia konta właściciela. Całość trwa około minuty.
+
+4. Otwórz link w przeglądarce i załóż konto. Link zawiera jednorazowy token, więc konto właściciela może założyć tylko osoba, która ma dostęp do serwera.
+
+</Steps>
+
+<Aside type="tip">
+Domenę panelu możesz dodać później komendą `aio domain panel.twojadomena.pl`. Dopóki jej nie ma, panel działa po zwykłym HTTP pod adresem IP serwera.
+</Aside>
+
+## Opcje instalatora
+
+Opcje podajesz po `bash -s --`, na przykład `| sudo bash -s -- --yes --docker`.
+
+| Opcja | Co robi |
+| --- | --- |
+| `--domain <host>` | domena panelu, np. `panel.example.com` |
+| `--email <adres>` | e-mail do powiadomień Let's Encrypt |
+| `--version <tag>` | konkretna wersja zamiast najnowszej |
+| `--docker` | instaluje Dockera bez pytania |
+| `--no-docker` | pomija Dockera |
+| `--yes` | bez pytań, konto właściciela zakładasz w przeglądarce |
+| `--force` | reinstalacja na istniejącej instalacji (dane zostają) |
+| `--tarball <plik>` | instalacja z lokalnej paczki zamiast pobierania z GitHuba |
+| `--repo <owner/name>` | inne repozytorium z wydaniami |
+
+## Co ląduje na serwerze
+
+| Ścieżka | Zawartość |
+| --- | --- |
+| `/opt/aiodeploy` | panel i jego własny Node, po jednym katalogu na wersję |
+| `/etc/aiodeploy/aiodeploy.env` | [konfiguracja](../../serwer/konfiguracja/) |
+| `/var/lib/aiodeploy` | baza panelu, klucz szyfrujący, pliki apek i backupy |
+| `/usr/local/bin/aio` | [narzędzie wiersza poleceń](../../serwer/cli/) |
+
+Panel działa jako usługa systemd `aiodeploy`, a proxy jako `caddy-api`.

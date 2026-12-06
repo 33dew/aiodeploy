@@ -1,0 +1,39 @@
+:root {
+  --sl-font: "Inter Variable", Inter, system-ui, -apple-system, sans-serif;
+  --sl-font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  --sl-color-accent-low: #221d4d;
+  --sl-color-accent: #8b7cff;
+  --sl-color-accent-high: #d6d0ff;
+  --sl-color-white: #ffffff;
+  --sl-color-gray-1: #e7eaee;
+  --sl-color-gray-2: #c3c9d1;
+  --sl-color-gray-3: #a3acb7;
+  --sl-color-gray-4: #808a96;
+  --sl-color-gray-5: #2e353f;
+  --sl-color-gray-6: #151920;
+  --sl-color-black: #0a0c0f;
+}
+
+:root[data-theme="light"] {
+  --sl-color-accent-low: #e3dfff;
+  --sl-color-accent: #5442e6;
+  --sl-color-accent-high: #2a1d8f;
+  --sl-color-white: #0f1216;
+  --sl-color-gray-1: #1c2129;
+  --sl-color-gray-2: #353c47;
+  --sl-color-gray-3: #475160;
+  --sl-color-gray-4: #5c6672;
+  --sl-color-gray-5: #cfd4db;
+  --sl-color-gray-6: #f2f3f6;
+  --sl-color-gray-7: #f8f9fa;
+  --sl-color-black: #ffffff;
+}
+
+.hero .tagline {
+  max-width: 34rem;
+}
+
+.sl-markdown-content table {
+  display: table;
+  width: 100%;
+}

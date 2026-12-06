@@ -1,0 +1,34 @@
+---
+title: Pierwsza apka
+description: Od pustego panelu do działającej apki z domeną.
+sidebar:
+  order: 3
+---
+
+import { Steps } from "@astrojs/starlight/components";
+
+Najszybciej zobaczysz, jak działa panel, stawiając gotowy obraz Dockera.
+
+<Steps>
+
+1. W panelu kliknij **New app**.
+
+2. Wybierz szablon **Docker image** i wpisz obraz, na przykład `nginx:alpine`.
+
+3. Nazwij apkę, np. `hello`. Nazwa może mieć od 2 do 32 znaków: małe litery, cyfry i myślniki.
+
+4. Ustaw port wewnętrzny na `80`, bo na nim słucha nginx. Limity RAM i CPU możesz zostawić domyślne.
+
+5. Kliknij **Deploy**. Zobaczysz log na żywo: pobieranie obrazu, start kontenera i sprawdzenie, czy apka odpowiada.
+
+6. Na stronie apki wejdź w **Domains** i dodaj domenę, np. `hello.twojadomena.pl`. Panel sprawdzi DNS, a Caddy pobierze certyfikat.
+
+</Steps>
+
+Gotowe. Apka działa pod `https://hello.twojadomena.pl` i sama wstanie po restarcie serwera.
+
+## Co dalej
+
+- [Apka z repozytorium Git albo ZIP](../../apki/zrodla/): panel sam zbuduje Node, Pythona albo stronę statyczną.
+- [Bot Discord](../../apki/zrodla/#bot-discord): nie potrzebuje portu ani domeny.
+- [Baza danych](../../bazy/tworzenie/): jednym kliknięciem, z gotowym `DATABASE_URL` w apce.

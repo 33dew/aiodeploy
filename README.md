@@ -13,6 +13,8 @@ Automatyczne porty, domeny i darmowy SSL. Bez opłat za platformę i bez limitó
 [![CI](https://github.com/33dew/aiodeploy/actions/workflows/ci.yml/badge.svg)](https://github.com/33dew/aiodeploy/actions/workflows/ci.yml)
 ![Ubuntu | Debian](https://img.shields.io/badge/Ubuntu%20%7C%20Debian-amd64%20%C2%B7%20arm64-E95420)
 
+**[Dokumentacja](https://33dew.github.io/aiodeploy/)**
+
 </div>
 
 ---
@@ -65,6 +67,8 @@ Rekord A domeny musi wskazywać na IP serwera. Domenę możesz też dodać póź
 - **Historia deployów i rollback** jednym kliknięciem.
 - **Zmienne środowiskowe** szyfrowane na dysku.
 - **Działa po restarcie serwera.** Baza panelu jest źródłem prawdy, a stan Dockera i Caddy jest z nią uzgadniany przy starcie.
+- **Bazy danych jednym kliknięciem.** PostgreSQL, MySQL, MariaDB, Redis i MongoDB z przeglądarką tabel, konsolą zapytań i codziennymi backupami.
+- **Zespół.** Zaproszenia linkiem, role i uprawnienia per apka, logowanie dwuskładnikowe.
 - **Ciemny i jasny motyw**, działa też na telefonie.
 
 ## Zarządzanie serwerem: `aio`
@@ -75,6 +79,7 @@ Rekord A domeny musi wskazywać na IP serwera. Domenę możesz też dodać póź
 | `aio logs`                  | logi panelu (`--caddy` dla proxy)                          |
 | `aio domain <host>`         | ustawia domenę panelu i włącza HTTPS                       |
 | `aio reset-password <user>` | nowe hasło (`--generate` losuje)                           |
+| `aio reset-2fa <user>`      | wyłącza 2FA użytkownikowi bez dostępu do telefonu          |
 | `aio backup`                | kopia bazy, klucza i konfiguracji (`--apps` z danymi apek) |
 | `aio update`                | aktualizacja do najnowszego wydania                        |
 | `aio uninstall`             | usuwa panel (`--purge` także apki i dane)                  |
@@ -113,8 +118,8 @@ Panel z dostępem do Dockera i plików to w praktyce root na serwerze, więc:
 
 - [x] Apki z Dockera, Git i ZIP, szablony, konsola, pliki, rollback
 - [x] Domeny i SSL przez Caddy, instalator, CLI `aio`, wydania amd64/arm64
-- [ ] Bazy danych jednym kliknięciem (Postgres, MySQL, Redis, Mongo), backupy, konsola SQL
-- [ ] Zaproszenia, role i uprawnienia per apka, 2FA
+- [x] Bazy danych jednym kliknięciem (Postgres, MySQL, Redis, Mongo), backupy, konsola SQL
+- [x] Zaproszenia, role i uprawnienia per apka, 2FA
 - [ ] Tryb natywny bez Dockera (systemd)
 - [ ] Auto-deploy po pushu, powiadomienia na Discordzie, docker-compose
 
@@ -136,6 +141,7 @@ pnpm dev
 ```
 apps/server      API (Hono, SQLite + Drizzle), w produkcji serwuje też UI
 apps/web         panel (React 19, Vite, TanStack Router/Query, Tailwind 4)
+apps/docs        dokumentacja (Astro Starlight, GitHub Pages)
 packages/shared  schematy Zod i typy wspólne dla API i UI
 installer        install.sh, CLI aio, unit systemd
 ```

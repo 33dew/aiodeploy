@@ -1,0 +1,45 @@
+---
+title: aiodeploy
+description: Własny panel do stawiania apek, botów i baz danych na VPS. Jedna komenda i działa.
+template: splash
+hero:
+  tagline: Strony WWW, boty Discord, API i bazy danych na własnym serwerze, z panelu w przeglądarce. Automatyczne porty, domeny i darmowy SSL.
+  actions:
+    - text: Zainstaluj
+      link: start/instalacja/
+      icon: right-arrow
+    - text: GitHub
+      link: https://github.com/33dew/aiodeploy
+      icon: github
+      variant: minimal
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
+```sh
+curl -fsSL https://github.com/33dew/aiodeploy/releases/latest/download/install.sh | sudo bash
+```
+
+<CardGrid stagger>
+  <Card title="Apki w kilka kliknięć" icon="rocket">
+    Z obrazu Dockera, repozytorium Git (także prywatnego) albo paczki ZIP. Panel sam rozpozna Node,
+    Pythona, stronę statyczną albo Twój `Dockerfile`.
+  </Card>
+  <Card title="Domeny i SSL" icon="approve-check">
+    Dodajesz domenę, a Caddy sam pobiera i odnawia certyfikat Let's Encrypt. Panel sprawdza, czy DNS
+    wskazuje na serwer.
+  </Card>
+  <Card title="Bazy danych" icon="seti:db">
+    PostgreSQL, MySQL, MariaDB, Redis, Valkey i MongoDB. Przeglądarka tabel, konsola zapytań i
+    codzienne backupy.
+  </Card>
+  <Card title="Logi i konsola na żywo" icon="seti:shell">
+    Podgląd logów, komendy do procesu przez stdin, zużycie CPU i RAM, menedżer plików z edytorem.
+  </Card>
+  <Card title="Zespół" icon="seti:lock">
+    Zaproszenia linkiem, role i uprawnienia per apka, logowanie dwuskładnikowe i dziennik zdarzeń.
+  </Card>
+  <Card title="Lekki" icon="setting">
+    Jeden proces Node i SQLite. Panel zużywa około 50 MB RAM i działa na najtańszym VPS z 1 GB.
+  </Card>
+</CardGrid>
