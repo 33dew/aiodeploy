@@ -1,0 +1,63 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - name: Set version
+        working-directory: apps/server
+        run: npm pkg set version="${GITHUB_REF_NAME#v}"
+      - name: Package
+        run: scripts/package-release.sh "$GITHUB_REF_NAME" "${{ matrix.arch }}"
+      - name: Smoke test
+        run: |
+          dir="release/aiodeploy-${GITHUB_REF_NAME}-linux-${{ matrix.arch }}"
+          "$dir/node/bin/node" "$dir/server/cli.js" version
+          AIO_DATA_DIR="$RUNNER_TEMP/data" AIO_ENV_FILE="$RUNNER_TEMP/aiodeploy.env" \
+            "$dir/node/bin/node" "$dir/server/cli.js" setup --yes --no-owner
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.arch }}
+          path: release/*.tar.gz
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: |
+          cp installer/install.sh dist/install.sh
+          cd dist && sha256sum *.tar.gz install.sh > SHA256SUMS
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "$GITHUB_REF_NAME" --generate-notes --verify-tag

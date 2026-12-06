@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>App header</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./aio.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="aio {{themeClass}}" style="width: 100%; display: flex; flex-direction: column; gap: 14px; background: var(--bg)">
+  <div class="row" style="justify-content: space-between; flex-wrap: wrap; gap: 14px; align-items: flex-start">
+    <div class="row" style="gap: 14px; align-items: flex-start">
+      <span class="tile" style="width: 44px; height: 44px; border-radius: 11px"><svg class="ic l" viewBox="0 0 24 24" aria-hidden="true"><path d="{{a.icon}}"></path></svg></span>
+      <div class="col" style="gap: 6px">
+        <div class="row" style="gap: 10px; flex-wrap: wrap">
+          <h1 class="h1 mono" style="font-size: 20px; font-weight: 600">{{a.name}}</h1>
+          <span class="badge {{a.st}}"><span class="{{a.dotCls}}"></span>{{a.status}}</span>
+        </div>
+        <div class="row" style="gap: 6px; flex-wrap: wrap">
+          <span class="tag">{{a.type}}</span>
+          <span class="tag">{{a.mode}}</span>
+          <span class="tag mono">{{a.port}}</span>
+          <sc-if value="{{a.hasDomain}}" hint-placeholder-val="{{ true }}">
+            <a href="https://{{a.domain}}" class="row mono" style="gap: 5px; font-size: 12px; margin-left: 4px">
+              <svg class="ic s" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--ok)"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"></path></svg>{{a.domain}}
+              <svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg>
+            </a>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="flex-wrap: wrap">
+      <sc-if value="{{a.isUp}}" hint-placeholder-val="{{ true }}">
+        <button type="button" class="btn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"></path></svg>Stop</button>
+      </sc-if>
+      <sc-if value="{{a.isDown}}" hint-placeholder-val="{{ false }}">
+        <button type="button" class="btn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Start</button>
+      </sc-if>
+      <button type="button" class="btn {{a.restartCls}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"></path></svg>Restart</button>
+      <button type="button" class="btn {{a.deployCls}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>Redeploy</button>
+      <button type="button" class="btn icon" aria-label="More actions"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.6"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="App sections">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="7">
+      <a href="{{t.href}}" class="tab {{t.cls}}">
+        <svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{t.icon}}"></path></svg>{{t.label}}
+      </a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":"enum","options":["shop-api","music-bot","portfolio","scraper"],"default":"shop-api"},"tab":{"editor":"enum","options":["overview","console","files","deployments","environment","domains","settings"],"default":"overview"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1200,"height":160}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const I = {
+      web: 'M4 4h16v16H4zM4 9h16M7 6.5h.01',
+      node: 'M12 2l9 5v10l-9 5-9-5V7z',
+      py: 'M8 7l-5 5 5 5M16 7l5 5-5 5',
+      bot: 'M5 8h14v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM12 4v4M9 13h.01M15 13h.01'
+    };
+    const apps = {
+      'shop-api': { name: 'shop-api', type: 'Node.js 22', mode: 'Native', port: '127.0.0.1:20431', domain: 'api.example.dev', icon: I.node, s: 'run' },
+      'music-bot': { name: 'music-bot', type: 'Discord bot · Node.js 22', mode: 'Docker', port: 'no port', domain: '', icon: I.bot, s: 'run' },
+      'portfolio': { name: 'portfolio', type: 'Static site', mode: 'Native', port: '127.0.0.1:20417', domain: 'portfolio.example.dev', icon: I.web, s: 'dep' },
+      'scraper': { name: 'scraper', type: 'Python 3.12', mode: 'Docker', port: '127.0.0.1:20455', domain: '', icon: I.py, s: 'err' }
+    };
+    const S = {
+      run: { st: 'st-run', dotCls: 'dot', status: 'Running', isUp: true, isDown: false, restartCls: '', deployCls: '' },
+      dep: { st: 'st-dep', dotCls: 'spin', status: 'Deploying', isUp: true, isDown: false, restartCls: '', deployCls: '' },
+      err: { st: 'st-err', dotCls: 'dot', status: 'Crashed', isUp: false, isDown: true, restartCls: 'pri', deployCls: '' }
+    };
+    const base = apps[this.props.app ?? 'shop-api'] || apps['shop-api'];
+    const a = { ...base, ...S[base.s], hasDomain: !!base.domain };
+    const tab = this.props.tab ?? 'overview';
+    const tabs = [
+      ['overview', 'Overview', 'AppOverview.dc.html', 'M3 12h4l3-8 4 16 3-8h4'],
+      ['console', 'Console', 'AppConsole.dc.html', 'M4 17l6-6-6-6M12 19h8'],
+      ['files', 'Files', 'AppFiles.dc.html', 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],
+      ['deployments', 'Deployments', 'AppDeployments.dc.html', 'M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9'],
+      ['environment', 'Environment', 'AppEnv.dc.html', 'M15 7a4 4 0 1 1-3.2 6.4L4 21H2v-2l7.6-7.8A4 4 0 0 1 15 7z'],
+      ['domains', 'Domains', 'AppDomains.dc.html', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18'],
+      ['settings', 'Settings', 'AppSettings.dc.html', 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6']
+    ].map(([id, label, href, icon]) => ({ label, href, icon, cls: id === tab ? 'on' : '' }));
+    return { themeClass: (this.props.theme ?? 'dark') === 'light' ? 'light' : '', a, tabs };
+  }
+}
+</script>
+</body>
+</html>

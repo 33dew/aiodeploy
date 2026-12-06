@@ -1,0 +1,311 @@
+{
+"v": 3,
+"createdOnFiles": {
+"v": 1,
+"at": "2026-12-05T23:58:00Z"
+},
+"title": "aiodeploy panel",
+"launch": {
+"view": "canvas"
+},
+"pages": [],
+"boards": {
+"Main.dc.html": {
+"x": 0,
+"y": 0,
+"w": 1440,
+"h": 1240,
+"title": "Dashboard",
+"expand": "fill"
+},
+"Apps.dc.html": {
+"x": 1520,
+"y": 0,
+"w": 1440,
+"h": 1000,
+"title": "Apps · cards / table",
+"expand": "fill",
+"is_interactive": true
+},
+"NewApp.dc.html": {
+"x": 3040,
+"y": 0,
+"w": 1440,
+"h": 1040,
+"title": "New app wizard",
+"expand": "fill",
+"is_interactive": true
+},
+"AppOverview.dc.html": {
+"x": 0,
+"y": 1600,
+"w": 1440,
+"h": 1200,
+"title": "App · Overview (shop-api)",
+"expand": "fill"
+},
+"AppConsole.dc.html": {
+"x": 1520,
+"y": 1600,
+"w": 1440,
+"h": 960,
+"title": "App · Console (music-bot)",
+"expand": "fill",
+"is_interactive": true
+},
+"AppFiles.dc.html": {
+"x": 3040,
+"y": 1600,
+"w": 1440,
+"h": 1080,
+"title": "App · Files",
+"expand": "fill"
+},
+"AppDeployments.dc.html": {
+"x": 4560,
+"y": 1600,
+"w": 1440,
+"h": 1080,
+"title": "App · Deployments",
+"expand": "fill"
+},
+"AppEnv.dc.html": {
+"x": 6080,
+"y": 1600,
+"w": 1440,
+"h": 1000,
+"title": "App · Environment",
+"expand": "fill",
+"is_interactive": true
+},
+"AppDomains.dc.html": {
+"x": 7600,
+"y": 1600,
+"w": 1440,
+"h": 1180,
+"title": "App · Domains",
+"expand": "fill"
+},
+"AppSettings.dc.html": {
+"x": 9120,
+"y": 1600,
+"w": 1440,
+"h": 1500,
+"title": "App · Settings",
+"expand": "fill"
+},
+"Databases.dc.html": {
+"x": 0,
+"y": 3500,
+"w": 1440,
+"h": 900,
+"title": "Databases",
+"expand": "fill"
+},
+"DatabaseDetail.dc.html": {
+"x": 1520,
+"y": 3500,
+"w": 1440,
+"h": 1120,
+"title": "Database · shop-db",
+"expand": "fill"
+},
+"Users.dc.html": {
+"x": 3040,
+"y": 3500,
+"w": 1440,
+"h": 1150,
+"title": "Users & permissions",
+"expand": "fill",
+"is_interactive": true
+},
+"Server.dc.html": {
+"x": 6080,
+"y": 3500,
+"w": 1440,
+"h": 1300,
+"title": "Server",
+"expand": "fill"
+},
+"Auth.dc.html": {
+"x": 0,
+"y": 5200,
+"w": 1440,
+"h": 900,
+"title": "Sign in · 2FA · Invite",
+"expand": "fill"
+},
+"Account.dc.html": {
+"x": 1520,
+"y": 5200,
+"w": 1440,
+"h": 1260,
+"title": "Account settings",
+"expand": "fill"
+},
+"States.dc.html": {
+"x": 0,
+"y": 6860,
+"w": 1440,
+"h": 1500,
+"title": "States: crash, empty, loading, toasts, modal"
+},
+"DashboardLight.dc.html": {
+"x": 1520,
+"y": 6860,
+"w": 1440,
+"h": 1240,
+"title": "Dashboard · light theme",
+"expand": "fill"
+},
+"MobileApps.dc.html": {
+"x": 3040,
+"y": 6860,
+"w": 390,
+"h": 844,
+"title": "Mobile · Apps"
+},
+"MobileApp.dc.html": {
+"x": 3510,
+"y": 6860,
+"w": 390,
+"h": 844,
+"title": "Mobile · App"
+},
+"MobileConsole.dc.html": {
+"x": 3980,
+"y": 6860,
+"w": 390,
+"h": 844,
+"title": "Mobile · Console"
+},
+"Sidebar.dc.html": {
+"x": 0,
+"y": 8760,
+"w": 240,
+"h": 900,
+"title": "Component · Sidebar"
+},
+"Topbar.dc.html": {
+"x": 320,
+"y": 8760,
+"w": 1200,
+"h": 60,
+"title": "Component · Topbar"
+},
+"AppHeader.dc.html": {
+"x": 320,
+"y": 8940,
+"w": 1200,
+"h": 160,
+"title": "Component · App header"
+},
+"NewAppConfigure.dc.html": {
+"x": 4560,
+"y": 0,
+"w": 1440,
+"h": 1140,
+"title": "Wizard · step 3 Configure",
+"expand": "fill",
+"is_interactive": true
+},
+"NewAppDeploy.dc.html": {
+"x": 6080,
+"y": 0,
+"w": 1440,
+"h": 900,
+"title": "Wizard · step 4 First deploy",
+"expand": "fill",
+"is_interactive": true
+},
+"UsersInvite.dc.html": {
+"x": 4560,
+"y": 3500,
+"w": 1440,
+"h": 1150,
+"title": "Users · invite modal",
+"expand": "fill",
+"is_interactive": true
+}
+},
+"order": [
+"Main.dc.html",
+"Apps.dc.html",
+"NewApp.dc.html",
+"NewAppConfigure.dc.html",
+"NewAppDeploy.dc.html",
+"AppOverview.dc.html",
+"AppConsole.dc.html",
+"AppFiles.dc.html",
+"AppDeployments.dc.html",
+"AppEnv.dc.html",
+"AppDomains.dc.html",
+"AppSettings.dc.html",
+"Databases.dc.html",
+"DatabaseDetail.dc.html",
+"Users.dc.html",
+"UsersInvite.dc.html",
+"Server.dc.html",
+"Auth.dc.html",
+"Account.dc.html",
+"States.dc.html",
+"DashboardLight.dc.html",
+"MobileApps.dc.html",
+"MobileApp.dc.html",
+"MobileConsole.dc.html",
+"Sidebar.dc.html",
+"Topbar.dc.html",
+"AppHeader.dc.html"
+],
+"notes": {
+"t1": {
+"x": 0,
+"y": -280,
+"text": "Overview & apps",
+"kind": "title1",
+"maxW": 7520
+},
+"t2": {
+"x": 0,
+"y": 1320,
+"text": "App detail — one tab per screen",
+"kind": "title1",
+"maxW": 10560
+},
+"t3": {
+"x": 0,
+"y": 3220,
+"text": "Databases, team & server",
+"kind": "title1",
+"maxW": 7520
+},
+"t4": {
+"x": 0,
+"y": 4920,
+"text": "Access & account",
+"kind": "title1",
+"maxW": 2960
+},
+"t5": {
+"x": 0,
+"y": 6580,
+"text": "States, light theme & mobile",
+"kind": "title1",
+"maxW": 4370
+},
+"t6": {
+"x": 0,
+"y": 8480,
+"text": "Shared components",
+"kind": "title1",
+"maxW": 1520
+},
+"n1": {
+"x": -620,
+"y": 0,
+"text": "Click Play on interactive boards: Apps toggles cards/table, the wizard steps through, Console filters levels and pauses, Env reveals values, Users opens the invite modal. Every board has a Theme tweak (dark/light).",
+"w": 520
+}
+},
+"designSystems": []
+}

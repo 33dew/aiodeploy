@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile · shop-api</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./aio.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}
+.act{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:60px;border-radius:12px;border:1px solid var(--bd2);background:var(--s2);color:var(--tx);font:500 12px Inter,sans-serif;cursor:pointer;text-decoration:none}
+.act.pri{background:var(--ac);border-color:var(--ac);color:var(--onac)}</style>
+</helmet>
+<div class="aio {{themeClass}}" style="width: 390px; height: 844px; display: flex; flex-direction: column; background: var(--bg); overflow: hidden">
+  <header class="row" style="gap: 6px; padding: 14px 12px 8px">
+    <a href="MobileApps.dc.html" class="btn ghost icon" aria-label="Back to apps" style="width: 44px; height: 44px"><svg class="ic l" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+    <div class="col" style="flex: 1; gap: 2px"><span class="mono" style="font-weight: 600; font-size: 15px">shop-api</span><span class="faint" style="font-size: 11.5px">Node.js · Native</span></div>
+    <button type="button" class="btn ghost icon" aria-label="More" style="width: 44px; height: 44px"><svg class="ic l" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.6"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button>
+  </header>
+  <nav class="tabs" aria-label="App sections" style="padding: 0 8px">
+    <a href="#" class="tab on">Overview</a><a href="MobileConsole.dc.html" class="tab">Console</a><a href="#" class="tab">Files</a><a href="#" class="tab">Deploys</a><a href="#" class="tab">Env</a>
+  </nav>
+
+  <div class="col" style="flex: 1; gap: 12px; padding: 14px 14px; overflow: hidden">
+    <section class="card card-b col" style="gap: 8px">
+      <div class="row" style="gap: 10px"><span style="width: 12px; height: 12px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px var(--okbg)"></span><span style="font-size: 22px; font-weight: 600">Running</span></div>
+      <span class="muted" style="font-size: 12.5px">Up 2 h 14 min · deployed 7e2b0d1 by ola</span>
+    </section>
+    <section class="g" style="grid-template-columns: 1fr 1fr; gap: 10px">
+      <div class="card card-b col" style="gap: 6px"><span class="label">CPU</span><span style="font-size: 18px; font-weight: 600">4.1%</span>
+        <svg viewBox="0 0 100 28" preserveAspectRatio="none" style="width: 100%; height: 28px" aria-hidden="true"><polyline points="0,22 12,20 24,21 36,16 48,19 60,12 72,18 84,15 100,17" fill="none" stroke="var(--ac)" stroke-width="1.6" vector-effect="non-scaling-stroke"></polyline></svg></div>
+      <div class="card card-b col" style="gap: 6px"><span class="label">RAM</span><span style="font-size: 18px; font-weight: 600">186 <span class="faint" style="font-size: 12px; font-weight: 400">/ 512 MB</span></span>
+        <div class="bar" style="margin-top: 10px"><i style="width: 36%; background: var(--info)"></i></div></div>
+    </section>
+    <section class="card">
+      <a href="https://api.example.dev" class="row" style="gap: 10px; padding: 0 14px; min-height: 52px; border-bottom: 1px solid var(--bd); color: var(--tx); text-decoration: none">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--ok)"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"></path></svg><span class="mono" style="flex: 1; font-size: 13px">api.example.dev</span><svg class="ic s faint" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></a>
+      <div class="row" style="gap: 10px; padding: 0 6px 0 14px; min-height: 52px">
+        <svg class="ic faint" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6zM9 9h6v6H9z"></path></svg><span class="mono" style="flex: 1; font-size: 13px">127.0.0.1:20431</span>
+        <button type="button" class="btn ghost icon" aria-label="Copy port" style="width: 44px; height: 44px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"></path></svg></button></div>
+    </section>
+    <section class="term" style="padding: 10px 12px; font-size: 11.5px; line-height: 1.6">
+      <div><span class="t">21:42:11</span> <span class="lv-warn">WARN</span> slow query on orders (412ms)</div>
+      <div><span class="t">21:42:14</span> <span class="lv-info">INFO</span> GET /v1/cart 200 9ms</div>
+      <div><span class="t">21:42:15</span> <span class="lv-info">INFO</span> POST /v1/checkout 201 88ms</div>
+    </section>
+  </div>
+
+  <div class="col" style="gap: 8px; padding: 12px 14px 28px; border-top: 1px solid var(--bd); background: var(--s1)">
+    <div class="row" style="gap: 8px">
+      <button type="button" class="act"><svg class="ic l" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"></path></svg>Stop</button>
+      <button type="button" class="act pri"><svg class="ic l" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"></path></svg>Restart</button>
+      <button type="button" class="act"><svg class="ic l" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>Redeploy</button>
+      <a href="MobileConsole.dc.html" class="act"><svg class="ic l" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6-6-6M12 19h8"></path></svg>Logs</a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const theme = this.props.theme ?? 'dark';
+    return { themeClass: theme === 'light' ? 'light' : '' };
+  }
+}
+</script>
+</body>
+</html>

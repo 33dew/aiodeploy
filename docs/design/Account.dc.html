@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Account · aiodeploy</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./aio.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}
+.set{display:flex;flex-wrap:wrap;gap:16px 32px;padding:20px;border-bottom:1px solid var(--bd)}
+.set>.l{flex:1 1 200px;max-width:260px;display:flex;flex-direction:column;gap:4px}
+.set>.r{flex:999 1 420px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.qr{display:grid;grid-template-columns:repeat(21,6px);grid-auto-rows:6px;padding:10px;background:#fff;border-radius:8px;width:max-content}
+.qr i{display:block}.qr i.b{background:#0A0C0F}
+.th{display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:9px;border:1px solid var(--bd2);background:var(--s1);font:inherit;color:var(--tx);cursor:pointer}
+.th.on{border-color:var(--ac);box-shadow:0 0 0 3px var(--acbg)}</style>
+</helmet>
+<div class="aio shell {{themeClass}}">
+  <div style="flex: 1 1 232px; display: flex">
+    <dc-import name="Sidebar" active="none" theme="{{theme}}" hint-size="100%,900px"></dc-import>
+  </div>
+  <main class="page">
+    <dc-import name="Topbar" crumbs="Account" theme="{{theme}}" hint-size="100%,56px"></dc-import>
+    <div class="content" style="max-width: 1080px; margin: 0">
+      <div class="col" style="gap: 4px"><h1 class="h1">Account</h1><span class="muted">Signed in as kamil · Owner</span></div>
+
+      <section class="card">
+        <div class="set">
+          <div class="l"><h2 class="h2">Profile</h2></div>
+          <div class="r">
+            <div class="row" style="gap: 14px"><span class="avatar" style="width: 48px; height: 48px; font-size: 16px; background: #6B5BD6">KN</span><button type="button" class="btn sm">Change color</button></div>
+            <div class="g" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+              <label class="field"><span class="flabel">Username</span><input class="input" value="kamil"></label>
+              <label class="field"><span class="flabel">Email</span><input class="input" value="kamil@example.dev"></label>
+            </div>
+          </div>
+        </div>
+        <div class="set">
+          <div class="l"><h2 class="h2">Appearance</h2></div>
+          <div class="r">
+            <div class="g" style="grid-template-columns: repeat(3, minmax(0, 140px)); gap: 10px">
+              <button type="button" class="th on"><span style="height: 56px; border-radius: 6px; background: #0A0C0F; border: 1px solid #222831; display: flex; gap: 4px; padding: 6px"><span style="width: 18px; background: #151920; border-radius: 3px"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span style="height: 6px; width: 60%; background: #2E353F; border-radius: 2px"></span><span style="height: 6px; width: 40%; background: #8B7CFF; border-radius: 2px"></span></span></span><span style="font-size: 12.5px">Dark</span></button>
+              <button type="button" class="th"><span style="height: 56px; border-radius: 6px; background: #F5F6F8; border: 1px solid #E1E4E9; display: flex; gap: 4px; padding: 6px"><span style="width: 18px; background: #FFFFFF; border-radius: 3px"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span style="height: 6px; width: 60%; background: #CFD4DB; border-radius: 2px"></span><span style="height: 6px; width: 40%; background: #5442E6; border-radius: 2px"></span></span></span><span style="font-size: 12.5px">Light</span></button>
+              <button type="button" class="th"><span style="height: 56px; border-radius: 6px; background: linear-gradient(90deg, #0A0C0F 50%, #F5F6F8 50%); border: 1px solid #2E353F"></span><span style="font-size: 12.5px">System</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="set">
+          <div class="l"><h2 class="h2">Password</h2><span class="faint" style="font-size: 12.5px">Changed 3 months ago.</span></div>
+          <div class="r">
+            <div class="g" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px">
+              <label class="field"><span class="flabel">Current</span><input class="input" type="password" autocomplete="current-password"></label>
+              <label class="field"><span class="flabel">New</span><input class="input" type="password" autocomplete="new-password"></label>
+              <label class="field"><span class="flabel">Repeat new</span><input class="input" type="password" autocomplete="new-password"></label>
+            </div>
+            <div><button type="button" class="btn">Update password</button></div>
+          </div>
+        </div>
+        <div class="set">
+          <div class="l"><h2 class="h2">Two-factor authentication</h2><span class="faint" style="font-size: 12.5px">Required for Owners and Admins.</span></div>
+          <div class="r">
+            <div class="row" style="gap: 24px; align-items: flex-start; flex-wrap: wrap">
+              <div class="qr" role="img" aria-label="QR code for your authenticator app">
+                <sc-for list="{{qr}}" as="q" hint-placeholder-count="441"><i class="{{q}}"></i></sc-for>
+              </div>
+              <div class="col" style="gap: 12px; flex: 1 1 260px">
+                <ol class="col muted" style="gap: 6px; margin: 0; padding-left: 18px">
+                  <li>Scan the code with 1Password, Aegis, Google Authenticator…</li>
+                  <li>Or enter this key manually:</li>
+                </ol>
+                <div class="copy mono" style="font-size: 12.5px; letter-spacing: 0.06em"><span class="v">JBSW Y3DP EHPK 3PXP 7Q2M</span><button type="button" class="btn ghost sm icon" aria-label="Copy key"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"></path></svg></button></div>
+                <label class="field"><span class="flabel">Enter the 6-digit code to confirm</span>
+                  <span class="row"><input class="input mono" value="481 9" style="max-width: 160px; letter-spacing: 0.15em; font-size: 15px"><button type="button" class="btn pri">Enable 2FA</button></span></label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="set" style="border-bottom: 0">
+          <div class="l"><h2 class="h2">Active sessions</h2><span class="faint" style="font-size: 12.5px">Devices signed in to this panel.</span></div>
+          <div class="r" style="gap: 0">
+            <sc-for list="{{sessions}}" as="s" hint-placeholder-count="3">
+              <div class="row" style="gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--bd)">
+                <span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{s.icon}}"></path></svg></span>
+                <span class="col" style="flex: 1; gap: 2px"><span style="font-weight: 500">{{s.device}} <sc-if value="{{s.current}}" hint-placeholder-val="{{ false }}"><span class="badge st-run" style="height: 19px; font-size: 11px">This device</span></sc-if></span><span class="faint" style="font-size: 12px">{{s.meta}}</span></span>
+                <sc-if value="{{s.other}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn sm danger">Revoke</button></sc-if>
+              </div>
+            </sc-for>
+            <div style="padding-top: 12px"><button type="button" class="btn sm">Sign out all other sessions</button></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const theme = this.props.theme ?? 'dark';
+    const N = 21, qr = [];
+    const finder = (r, c) => {
+      const box = (r0, c0) => {
+        const y = r - r0, x = c - c0;
+        if (y < 0 || x < 0 || y > 6 || x > 6) return null;
+        return (y === 0 || y === 6 || x === 0 || x === 6 || (y >= 2 && y <= 4 && x >= 2 && x <= 4));
+      };
+      for (const [a, b] of [[0, 0], [0, 14], [14, 0]]) { const v = box(a, b); if (v !== null) return v; }
+      if ((r === 7 && (c < 8 || c > 12)) || (c === 7 && (r < 8 || r > 12)) || (r === 13 && c < 8) || (c === 13 && r < 8)) return false;
+      return null;
+    };
+    let seed = 7;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const f = finder(r, c);
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      const on = f === null ? (seed >> 16) % 2 === 0 : f;
+      qr.push(on ? 'b' : '');
+    }
+    const laptop = 'M4 5h16v11H4zM2 19h20';
+    const phone = 'M7 2h10v20H7zM11 18h2';
+    const sessions = [
+      { device: 'Firefox on macOS', meta: 'Warsaw, PL · 83.24.x.x · active now', icon: laptop, current: true, other: false },
+      { device: 'Safari on iPhone', meta: 'Warsaw, PL · 2 h ago', icon: phone, current: false, other: true },
+      { device: 'Chrome on Windows', meta: 'Kraków, PL · 89.64.x.x · 6 days ago', icon: laptop, current: false, other: true }
+    ];
+    return { theme, themeClass: theme === 'light' ? 'light' : '', qr, sessions };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Databases · aiodeploy</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./aio.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}
+.eng{display:flex;align-items:center;gap:12px;padding:14px;border-radius:10px;border:1px solid var(--bd2);background:var(--s1);color:var(--tx);font:inherit;text-align:left;cursor:pointer}
+.eng:hover{border-color:var(--ac)}
+.mg{width:34px;height:34px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font:600 12px 'JetBrains Mono',monospace;flex:none}</style>
+</helmet>
+<div class="aio shell {{themeClass}}">
+  <div style="flex: 1 1 232px; display: flex">
+    <dc-import name="Sidebar" active="databases" theme="{{theme}}" hint-size="100%,900px"></dc-import>
+  </div>
+  <main class="page">
+    <dc-import name="Topbar" crumbs="Databases" theme="{{theme}}" hint-size="100%,56px"></dc-import>
+    <div class="content">
+      <div class="row" style="justify-content: space-between; flex-wrap: wrap; gap: 12px">
+        <div class="col" style="gap: 4px"><h1 class="h1">Databases</h1><span class="muted">Managed containers, bound to 127.0.0.1 only. Nightly backups at 03:00.</span></div>
+        <button type="button" class="btn pri"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2"><path d="M12 5v14M5 12h14"></path></svg>New database</button>
+      </div>
+
+      <section class="card scroll-x">
+        <table class="tbl" style="min-width: 820px">
+          <thead><tr><th>Name</th><th>Engine</th><th>Status</th><th>Size</th><th>Connected apps</th><th>Last backup</th><th></th></tr></thead>
+          <tbody>
+            <tr>
+              <td><a href="DatabaseDetail.dc.html" class="row" style="gap: 12px; color: var(--tx); text-decoration: none"><span class="mg" style="background: rgba(108,182,255,.14); color: var(--info)">PG</span><span class="col" style="gap: 2px"><span class="mono" style="font-weight: 500">shop-db</span><span class="faint mono" style="font-size: 11.5px">127.0.0.1:5432</span></span></a></td>
+              <td><span class="col" style="gap: 2px"><span>PostgreSQL</span><span class="faint mono" style="font-size: 11.5px">17.2</span></span></td>
+              <td><span class="badge st-run"><span class="dot"></span>Running</span></td>
+              <td class="mono muted">48.2 MB</td>
+              <td><a href="AppOverview.dc.html" class="tag mono" style="text-decoration: none">shop-api</a></td>
+              <td class="faint">today, 03:00</td>
+              <td style="text-align: right; white-space: nowrap"><button type="button" class="btn sm"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"></path></svg>Copy URL</button> <a href="DatabaseDetail.dc.html" class="btn sm ghost">Open</a></td>
+            </tr>
+            <tr>
+              <td><span class="row" style="gap: 12px"><span class="mg" style="background: var(--errbg); color: var(--err)">Rd</span><span class="col" style="gap: 2px"><span class="mono" style="font-weight: 500">redis-main</span><span class="faint mono" style="font-size: 11.5px">127.0.0.1:6379</span></span></span></td>
+              <td><span class="col" style="gap: 2px"><span>Redis</span><span class="faint mono" style="font-size: 11.5px">7.4</span></span></td>
+              <td><span class="badge st-run"><span class="dot"></span>Running</span></td>
+              <td class="mono muted">11.6 MB</td>
+              <td><span class="row" style="gap: 4px"><span class="tag mono">shop-api</span><span class="tag mono">music-bot</span></span></td>
+              <td class="faint">RDB snapshot · 1 h ago</td>
+              <td style="text-align: right; white-space: nowrap"><button type="button" class="btn sm"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"></path></svg>Copy URL</button> <button type="button" class="btn sm ghost">Open</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="col" style="gap: 12px">
+        <div class="col" style="gap: 3px"><h2 class="h2">Create a database</h2><span class="faint" style="font-size: 12.5px">One click — credentials are generated and can be injected into any app.</span></div>
+        <div class="g" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
+          <button type="button" class="eng"><span class="mg" style="background: rgba(108,182,255,.14); color: var(--info)">PG</span><span class="col" style="gap: 2px"><span style="font-weight: 600">PostgreSQL</span><span class="faint" style="font-size: 12px">17 · 16 · 15</span></span></button>
+          <button type="button" class="eng"><span class="mg" style="background: var(--warnbg); color: var(--warn)">My</span><span class="col" style="gap: 2px"><span style="font-weight: 600">MySQL</span><span class="faint" style="font-size: 12px">8.4 LTS · MariaDB 11</span></span></button>
+          <button type="button" class="eng"><span class="mg" style="background: var(--errbg); color: var(--err)">Rd</span><span class="col" style="gap: 2px"><span style="font-weight: 600">Redis</span><span class="faint" style="font-size: 12px">7.4 · Valkey 8</span></span></button>
+          <button type="button" class="eng"><span class="mg" style="background: var(--okbg); color: var(--ok)">Mg</span><span class="col" style="gap: 2px"><span style="font-weight: 600">MongoDB</span><span class="faint" style="font-size: 12px">8.0 · 7.0</span></span></button>
+        </div>
+      </section>
+
+      <div class="callout warn" style="align-items: center">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--warn)"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+        <span>Your server has <b style="font-weight: 600">0.69 GB</b> of free RAM. A new PostgreSQL needs about 120 MB at idle.</span>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const theme = this.props.theme ?? 'dark';
+    return { theme, themeClass: theme === 'light' ? 'light' : '' };
+  }
+}
+</script>
+</body>
+</html>

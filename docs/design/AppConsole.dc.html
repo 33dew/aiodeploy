@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>music-bot · Console</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./aio.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="aio shell {{themeClass}}">
+  <div style="flex: 1 1 232px; display: flex">
+    <dc-import name="Sidebar" active="apps" theme="{{theme}}" hint-size="100%,900px"></dc-import>
+  </div>
+  <main class="page">
+    <dc-import name="Topbar" crumbs="Apps / music-bot / Console" theme="{{theme}}" hint-size="100%,56px"></dc-import>
+    <div class="content" style="max-width: none">
+      <dc-import name="AppHeader" app="music-bot" tab="console" theme="{{theme}}" hint-size="100%,140px"></dc-import>
+
+      <section class="term" style="display: flex; flex-direction: column; overflow: hidden" aria-label="Console">
+        <div class="row" style="flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #1E242C; background: #0C0F13; font-family: Inter, system-ui, sans-serif; font-size: 12.5px">
+          <div class="row" style="gap: 10px; flex-wrap: wrap">
+            <sc-if value="{{live}}" hint-placeholder-val="{{ true }}">
+              <span class="row" style="gap: 7px; color: #3DD68C; font-weight: 500"><span class="dot pulse"></span>Live</span>
+            </sc-if>
+            <sc-if value="{{paused}}" hint-placeholder-val="{{ false }}">
+              <span class="row" style="gap: 7px; color: #F2B84B; font-weight: 500"><span class="dot"></span>Paused · 14 new lines</span>
+            </sc-if>
+            <span style="color: #5F6A76">|</span>
+            <div class="row" style="gap: 4px" role="group" aria-label="Log level">
+              <sc-for list="{{levels}}" as="l" hint-placeholder-count="4">
+                <button type="button" onClick="{{l.pick}}" style="{{l.style}}">{{l.label}}</button>
+              </sc-for>
+            </div>
+          </div>
+          <div class="row" style="gap: 6px; flex-wrap: wrap">
+            <label class="row" style="gap: 6px; height: 28px; padding: 0 8px; border-radius: 6px; border: 1px solid #262D36; background: #07090B; color: #8A94A0">
+              <svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3"></path></svg>
+              <input type="search" aria-label="Filter log lines" placeholder="Filter lines…" style="border: 0; background: transparent; color: #CDD5DE; font: 12px 'JetBrains Mono', monospace; outline: none; width: 150px">
+            </label>
+            <button type="button" onClick="{{togglePause}}" class="btn sm" style="background: #151A20; border-color: #262D36; color: #CDD5DE">
+              <svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{pauseIcon}}"></path></svg>{{pauseLabel}}
+            </button>
+            <button type="button" class="btn sm" style="background: #151A20; border-color: #262D36; color: #CDD5DE"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"></path></svg>Clear</button>
+            <button type="button" class="btn sm" style="background: #151A20; border-color: #262D36; color: #CDD5DE"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path></svg>Download</button>
+            <button type="button" class="btn sm icon" aria-label="Full screen" style="background: #151A20; border-color: #262D36; color: #CDD5DE"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button>
+          </div>
+        </div>
+
+        <div style="padding: 12px 16px; min-height: 440px; max-height: 520px; overflow-y: auto; white-space: pre-wrap; word-break: break-word">
+          <sc-for list="{{lines}}" as="ln" hint-placeholder-count="18">
+            <div class="row" style="align-items: flex-start; gap: 12px"><span class="t" style="flex: none">{{ln.time}}</span><span class="{{ln.cls}}" style="flex: none; width: 44px">{{ln.lvl}}</span><span style="min-width: 0">{{ln.msg}}</span></div>
+          </sc-for>
+          <div class="row" style="gap: 12px"><span class="t">21:44:02</span><span class="lv-ac" style="width: 44px">STDIN</span><span style="color: #B1A7FF">&gt; queue list</span></div>
+          <div class="row" style="gap: 12px"><span class="t">21:44:02</span><span class="lv-info" style="width: 44px">INFO</span><span>Queue (guild 7741…): 3 tracks, now playing “lofi set #12” 02:14/58:00</span></div>
+          <div class="row" style="gap: 12px"><span class="t"></span><span style="display: inline-block; width: 8px; height: 15px; background: #CDD5DE; animation: aiopulse 1s steps(1) infinite"></span></div>
+        </div>
+
+        <form class="row" style="gap: 10px; padding: 10px 12px; border-top: 1px solid #1E242C; background: #0C0F13">
+          <span style="color: #B1A7FF; font-weight: 500">&gt;</span>
+          <label style="flex: 1; min-width: 0"><span style="position: absolute; left: -9999px">Command to send to stdin</span>
+            <input type="text" placeholder="Send a command to the process (stdin)…  ↑ history" style="width: 100%; border: 0; background: transparent; color: #E7EAEE; font: 13px 'JetBrains Mono', monospace; outline: none"></label>
+          <span class="hide-sm" style="color: #5F6A76; font-size: 11.5px; font-family: Inter, sans-serif">Enter to send</span>
+          <button type="button" class="btn sm pri">Send</button>
+        </form>
+      </section>
+
+      <div class="row faint" style="gap: 16px; flex-wrap: wrap; font-size: 12px">
+        <span class="row" style="gap: 6px"><span class="dot" style="color: var(--ok)"></span>Container <span class="mono">aio_music-bot_1</span></span>
+        <span>Showing last 1 000 lines · older lines in <a href="AppFiles.dc.html">logs/</a></span>
+        <span class="row" style="gap: 6px"><button type="button" class="sw on" aria-label="Auto-scroll" aria-pressed="true"></button>Auto-scroll</span>
+        <span class="row" style="gap: 6px"><button type="button" class="sw" aria-label="Show timestamps in UTC" aria-pressed="false"></button>UTC</span>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1440,"height":920}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const theme = this.props.theme ?? 'dark';
+    const s = this.state || {};
+    const level = s.level || 'all';
+    const paused = !!s.paused;
+    const all = [
+      ['21:40:51', 'info', 'Starting music-bot v2.4.1 (node 22.11.0, discord.js 14)'],
+      ['21:40:51', 'dbg', 'Loaded 14 slash commands from ./commands'],
+      ['21:40:52', 'info', 'Connecting to gateway (shard 0/1)…'],
+      ['21:40:53', 'ok', 'Logged in as MusicBot#4821 — serving 6 guilds'],
+      ['21:40:53', 'info', 'Voice: using @discordjs/voice, opus encoder ready'],
+      ['21:41:10', 'info', '[guild 7741] /play lofi set #12 — requested by ola'],
+      ['21:41:11', 'dbg', 'Stream resolved in 812ms, bitrate 128k'],
+      ['21:41:40', 'warn', 'Rate limited on PATCH /channels/…/messages, retry in 1.2s'],
+      ['21:42:02', 'info', '[guild 2210] /skip — requested by bartek'],
+      ['21:42:31', 'err', 'Failed to fetch lyrics: 404 from provider (track id 88123)'],
+      ['21:42:31', 'info', 'Continuing without lyrics'],
+      ['21:43:05', 'dbg', 'Heartbeat ACK 41ms'],
+      ['21:43:20', 'warn', 'Memory 142 MB / 256 MB limit (55%)'],
+      ['21:43:48', 'info', '[guild 7741] /queue shuffle — 3 tracks']
+    ];
+    const C = { info: ['lv-info', 'INFO'], dbg: ['lv-dbg', 'DEBUG'], warn: ['lv-warn', 'WARN'], err: ['lv-err', 'ERROR'], ok: ['lv-ok', 'READY'] };
+    const keep = (l) => level === 'all' || (level === 'info' && (l === 'info' || l === 'ok')) || l === level;
+    const lines = all.filter((r) => keep(r[1])).map(([time, l, msg]) => ({ time, msg, cls: C[l][0], lvl: C[l][1] }));
+    const base = "height: 26px; padding: 0 9px; border-radius: 6px; font: 500 12px Inter, sans-serif; cursor: pointer; border: 1px solid ";
+    const levels = [['all', 'All'], ['info', 'Info'], ['warn', 'Warn'], ['err', 'Error'], ['dbg', 'Debug']].map(([id, label]) => ({
+      label,
+      style: base + (id === level ? '#3A3270; background: rgba(139,124,255,.18); color: #E7EAEE' : 'transparent; background: transparent; color: #8A94A0'),
+      pick: () => this.setState({ level: id })
+    }));
+    return {
+      theme, themeClass: theme === 'light' ? 'light' : '', lines, levels,
+      live: !paused, paused,
+      pauseLabel: paused ? 'Resume' : 'Pause',
+      pauseIcon: paused ? 'M7 4l13 8-13 8z' : 'M8 5v14M16 5v14',
+      togglePause: () => this.setState({ paused: !paused })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+#!/bin/sh
+set -e
+DIR="${AIO_INSTALL_DIR:-/opt/aiodeploy}/current"
+exec "$DIR/node/bin/node" "$DIR/server/cli.js" "$@"

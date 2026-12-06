@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>shop-api · Domains</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./aio.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}
+.dom{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px}
+.step{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.step i{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;flex:none}</style>
+</helmet>
+<div class="aio shell {{themeClass}}">
+  <div style="flex: 1 1 232px; display: flex">
+    <dc-import name="Sidebar" active="domains" theme="{{theme}}" hint-size="100%,900px"></dc-import>
+  </div>
+  <main class="page">
+    <dc-import name="Topbar" crumbs="Apps / shop-api / Domains" theme="{{theme}}" hint-size="100%,56px"></dc-import>
+    <div class="content">
+      <dc-import name="AppHeader" app="shop-api" tab="domains" theme="{{theme}}" hint-size="100%,140px"></dc-import>
+
+      <form class="card card-b row" style="flex-wrap: wrap; gap: 10px">
+        <label class="field" style="flex: 1 1 320px">
+          <span class="flabel">Add a domain</span>
+          <input class="input mono" placeholder="app.yourdomain.com" aria-describedby="dom-hint">
+        </label>
+        <button type="button" class="btn pri" style="align-self: flex-end; height: 34px">Add domain</button>
+        <span id="dom-hint" class="hint" style="flex-basis: 100%">We’ll proxy it to <span class="mono">127.0.0.1:20431</span> and request a free Let’s Encrypt certificate once DNS points here.</span>
+      </form>
+
+      <section class="card" style="overflow: hidden">
+        <div class="dom" style="border-bottom: 1px solid var(--bd)">
+          <span class="tile" style="color: var(--ok); background: var(--okbg); border-color: transparent"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+          <div class="col" style="flex: 1 1 260px; gap: 3px">
+            <a href="https://api.example.dev" class="mono" style="font-size: 13.5px; color: var(--tx); font-weight: 500">api.example.dev</a>
+            <span class="faint" style="font-size: 12px">Primary · HTTPS forced · cert valid until Feb 4, 2027</span>
+          </div>
+          <span class="row" style="gap: 6px"><span class="badge st-run"><span class="dot"></span>DNS OK</span><span class="badge st-run"><span class="dot"></span>Active</span></span>
+          <button type="button" class="btn ghost sm icon" aria-label="Domain options"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.6"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button>
+        </div>
+
+        <div style="border-bottom: 1px solid var(--bd)">
+          <div class="dom">
+            <span class="tile" style="color: var(--warn); background: var(--warnbg); border-color: transparent"><span class="spin"></span></span>
+            <div class="col" style="flex: 1 1 260px; gap: 3px">
+              <span class="mono" style="font-size: 13.5px; font-weight: 500">api.shop.example.dev</span>
+              <span class="faint" style="font-size: 12px">Added 2 min ago by kamil</span>
+            </div>
+            <span class="row" style="gap: 6px"><span class="badge st-run"><span class="dot"></span>DNS OK</span><span class="badge st-dep"><span class="spin" style="width: 10px; height: 10px"></span>Issuing certificate</span></span>
+            <button type="button" class="btn ghost sm icon" aria-label="Domain options"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.6"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button>
+          </div>
+          <div class="row" style="gap: 10px; flex-wrap: wrap; padding: 0 16px 16px 64px">
+            <span class="step"><i style="background: var(--okbg); color: var(--ok)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px; stroke-width: 2.4"><path d="M5 12l5 5L20 7"></path></svg></i>DNS resolves to 203.0.113.24</span>
+            <span class="faint">—</span>
+            <span class="step"><i style="background: var(--okbg); color: var(--ok)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px; stroke-width: 2.4"><path d="M5 12l5 5L20 7"></path></svg></i>HTTP-01 challenge passed</span>
+            <span class="faint">—</span>
+            <span class="step"><i style="background: var(--warnbg); color: var(--warn)"><span class="spin" style="width: 10px; height: 10px"></span></i>Waiting for Let’s Encrypt…</span>
+            <span class="faint">—</span>
+            <span class="step faint"><i style="border: 1.5px dashed var(--bd2)"></i>HTTPS live</span>
+          </div>
+        </div>
+
+        <div style="border-bottom: 1px solid var(--bd)">
+          <div class="dom">
+            <span class="tile" style="color: var(--off); background: var(--offbg); border-color: transparent"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18"></path></svg></span>
+            <div class="col" style="flex: 1 1 260px; gap: 3px">
+              <span class="mono" style="font-size: 13.5px; font-weight: 500">shop.example.dev</span>
+              <span class="faint" style="font-size: 12px">Last checked 30 s ago · resolves to 198.51.100.7</span>
+            </div>
+            <span class="row" style="gap: 6px"><span class="badge st-stop"><span class="dot"></span>DNS not pointing</span></span>
+            <button type="button" class="btn sm"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"></path></svg>Check again</button>
+          </div>
+          <div style="padding: 0 16px 16px 64px" class="col">
+            <div class="callout info col" style="gap: 12px; align-items: stretch">
+              <span style="font-weight: 500">Add this record at your domain registrar (Cloudflare, OVH, home.pl…):</span>
+              <div class="scroll-x" style="border: 1px solid var(--bd); border-radius: 8px; background: var(--s1)">
+                <table class="tbl">
+                  <thead><tr><th>Type</th><th>Name / Host</th><th>Value</th><th>TTL</th></tr></thead>
+                  <tbody><tr>
+                    <td class="mono" style="font-weight: 600">A</td>
+                    <td><span class="row mono">shop <button type="button" class="btn ghost sm icon" aria-label="Copy name"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"></path></svg></button></span></td>
+                    <td><span class="row mono">203.0.113.24 <button type="button" class="btn ghost sm icon" aria-label="Copy IP address"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"></path></svg></button></span></td>
+                    <td class="mono muted">Auto / 300</td>
+                  </tr></tbody>
+                </table>
+              </div>
+              <span class="muted" style="font-size: 12.5px">Remove any other A or AAAA records for <span class="mono">shop</span>. If you use Cloudflare, set the proxy to <b style="font-weight: 600">DNS only</b> until the certificate is issued. Changes usually show up within minutes, sometimes up to 24 h.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dom" style="flex-wrap: wrap">
+          <span class="tile" style="color: var(--err); background: var(--errbg); border-color: transparent"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg></span>
+          <div class="col" style="flex: 1 1 260px; gap: 3px">
+            <span class="mono" style="font-size: 13.5px; font-weight: 500">staging.example.dev</span>
+            <span style="font-size: 12px; color: var(--err)">CAA record blocks letsencrypt.org — add <span class="mono">0 issue "letsencrypt.org"</span> and retry.</span>
+          </div>
+          <span class="row" style="gap: 6px"><span class="badge st-run"><span class="dot"></span>DNS OK</span><span class="badge st-err"><span class="dot"></span>Error</span></span>
+          <button type="button" class="btn sm">Retry</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const theme = this.props.theme ?? 'dark';
+    return { theme, themeClass: theme === 'light' ? 'light' : '' };
+  }
+}
+</script>
+</body>
+</html>

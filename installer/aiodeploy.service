@@ -1,0 +1,26 @@
+[Unit]
+Description=aiodeploy panel
+Documentation=https://github.com/33dew/aiodeploy
+After=network-online.target docker.service caddy-api.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/aiodeploy/aiodeploy.env
+WorkingDirectory=/opt/aiodeploy/current/server
+ExecStart=/opt/aiodeploy/current/node/bin/node /opt/aiodeploy/current/server/index.js
+Restart=always
+RestartSec=3
+TimeoutStopSec=15
+LimitNOFILE=65536
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=full
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+
+[Install]
+WantedBy=multi-user.target

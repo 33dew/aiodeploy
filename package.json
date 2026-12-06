@@ -1,0 +1,23 @@
+{
+  "name": "aiodeploy",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.15.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @aiodeploy/server --filter @aiodeploy/web dev",
+    "build": "pnpm --filter @aiodeploy/web build && pnpm --filter @aiodeploy/server build",
+    "start": "pnpm --filter @aiodeploy/server start",
+    "lint": "biome check .",
+    "fix": "biome check --write .",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "check": "pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.0",
+    "typescript": "^7.0.2"
+  }
+}

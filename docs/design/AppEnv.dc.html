@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>shop-api · Environment</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./aio.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="aio shell {{themeClass}}">
+  <div style="flex: 1 1 232px; display: flex">
+    <dc-import name="Sidebar" active="apps" theme="{{theme}}" hint-size="100%,900px"></dc-import>
+  </div>
+  <main class="page">
+    <dc-import name="Topbar" crumbs="Apps / shop-api / Environment" theme="{{theme}}" hint-size="100%,56px"></dc-import>
+    <div class="content">
+      <dc-import name="AppHeader" app="shop-api" tab="environment" theme="{{theme}}" hint-size="100%,140px"></dc-import>
+
+      <div class="row" style="justify-content: space-between; flex-wrap: wrap; gap: 10px">
+        <div class="col" style="gap: 3px">
+          <h2 class="h2">Environment variables</h2>
+          <span class="faint" style="font-size: 12.5px">Encrypted at rest. Changes apply on the next restart.</span>
+        </div>
+        <div class="row" style="flex-wrap: wrap">
+          <button type="button" class="btn" onClick="{{toggleAll}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path></svg>{{allLabel}}</button>
+          <button type="button" class="btn"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"></path></svg>Import .env</button>
+          <button type="button" class="btn">Raw editor</button>
+          <button type="button" class="btn pri"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2"><path d="M12 5v14M5 12h14"></path></svg>Add variable</button>
+        </div>
+      </div>
+
+      <section class="card scroll-x">
+        <table class="tbl" style="min-width: 760px">
+          <thead><tr><th style="width: 30%">Key</th><th>Value</th><th style="width: 160px">Source</th><th style="width: 100px"></th></tr></thead>
+          <tbody>
+            <tr style="background: var(--acbg)">
+              <td><input class="input mono" value="STRIPE_WEBHOOK_SECRET" aria-label="Key"></td>
+              <td><input class="input mono" value="whsec_••••••••••••••••" aria-label="Value"></td>
+              <td><span class="badge st-dep">New · unsaved</span></td>
+              <td style="text-align: right; white-space: nowrap"><button type="button" class="btn sm icon pri" aria-label="Confirm"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.2"><path d="M5 12l5 5L20 7"></path></svg></button> <button type="button" class="btn sm icon" aria-label="Cancel"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></td>
+            </tr>
+            <sc-for list="{{vars}}" as="v" hint-placeholder-count="9">
+              <tr>
+                <td><span class="mono" style="font-size: 12.5px; font-weight: 500">{{v.key}}</span></td>
+                <td><span class="mono trunc" style="font-size: 12.5px; display: block; max-width: 460px; {{v.valStyle}}">{{v.shown}}</span></td>
+                <td>
+                  <sc-if value="{{v.linked}}" hint-placeholder-val="{{ false }}">
+                    <a href="DatabaseDetail.dc.html" class="tag" style="color: var(--info); text-decoration: none"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"></path></svg>shop-db</a>
+                  </sc-if>
+                  <sc-if value="{{v.system}}" hint-placeholder-val="{{ false }}"><span class="tag">aiodeploy</span></sc-if>
+                  <sc-if value="{{v.manual}}" hint-placeholder-val="{{ true }}"><span class="faint" style="font-size: 12px">manual</span></sc-if>
+                </td>
+                <td style="text-align: right; white-space: nowrap">
+                  <button type="button" class="btn ghost sm icon" onClick="{{v.toggle}}" aria-label="Reveal {{v.key}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{v.eyeIcon}}"></path></svg></button>
+                  <button type="button" class="btn ghost sm icon" aria-label="Copy {{v.key}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"></path></svg></button>
+                  <button type="button" class="btn ghost sm icon" aria-label="{{v.menuLabel}}"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="{{v.menuIcon}}"></path></svg></button>
+                </td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </section>
+
+      <div class="row" style="gap: 10px; flex-wrap: wrap; justify-content: space-between; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--bd2); background: var(--s1)">
+        <span class="row" style="gap: 10px"><span class="dot" style="color: var(--warn)"></span>1 unsaved change. <span class="faint">shop-api will restart (~3 s) to pick it up.</span></span>
+        <span class="row"><button type="button" class="btn">Discard</button><button type="button" class="btn pri">Save &amp; restart</button></span>
+      </div>
+      <p class="faint" style="margin: 0; font-size: 12px">Variables marked <span class="tag" style="color: var(--info)">shop-db</span> are managed by the connected database and update automatically after a password reset. Detach the database to edit them.</p>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1440,"height":920}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const theme = this.props.theme ?? 'dark';
+    const s = this.state || {};
+    const shown = s.shown || {};
+    const all = !!s.all;
+    const eye = 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z';
+    const eyeOff = 'M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6';
+    const lockI = 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4';
+    const trash = 'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14';
+    const rows = [
+      ['NODE_ENV', 'production', 'manual', false],
+      ['PORT', '20431', 'system', false],
+      ['DATABASE_URL', 'postgresql://shop_api:K3v9…@127.0.0.1:5432/shop', 'linked', true],
+      ['PGHOST', '127.0.0.1', 'linked', false],
+      ['PGUSER', 'shop_api', 'linked', false],
+      ['PGPASSWORD', 'K3v9xQp2LmT7wR4z', 'linked', true],
+      ['REDIS_URL', 'redis://127.0.0.1:6379/0', 'manual', false],
+      ['JWT_SECRET', 'b6f1c2e98a0d4f7c9e1a', 'manual', true],
+      ['CORS_ORIGIN', 'https://portfolio.example.dev', 'manual', false]
+    ];
+    const vars = rows.map(([key, val, src, secret]) => {
+      const open = all || !!shown[key] || !secret;
+      return {
+        key,
+        shown: open ? val : '••••••••••••••••••••',
+        valStyle: open ? 'color: var(--tx)' : 'color: var(--tx3); letter-spacing: 1px',
+        linked: src === 'linked', system: src === 'system', manual: src === 'manual',
+        eyeIcon: open && secret ? eyeOff : eye,
+        menuIcon: src === 'manual' ? trash : lockI,
+        menuLabel: src === 'manual' ? 'Delete ' + key : key + ' is managed automatically',
+        toggle: () => this.setState({ shown: { ...shown, [key]: !shown[key] } })
+      };
+    });
+    return {
+      theme, themeClass: theme === 'light' ? 'light' : '', vars,
+      allLabel: all ? 'Hide values' : 'Reveal all',
+      toggleAll: () => this.setState({ all: !all })
+    };
+  }
+}
+</script>
+</body>
+</html>

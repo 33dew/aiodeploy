@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>shop-api · Deployments</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./aio.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}
+.dep{display:grid;grid-template-columns:20px minmax(0,2.4fr) minmax(0,1fr) 90px 120px 150px;gap:14px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--bd)}
+@media (max-width:900px){.dep{grid-template-columns:20px minmax(0,1fr) auto}.dep .hm{display:none}}</style>
+</helmet>
+<div class="aio shell {{themeClass}}">
+  <div style="flex: 1 1 232px; display: flex">
+    <dc-import name="Sidebar" active="apps" theme="{{theme}}" hint-size="100%,900px"></dc-import>
+  </div>
+  <main class="page">
+    <dc-import name="Topbar" crumbs="Apps / shop-api / Deployments" theme="{{theme}}" hint-size="100%,56px"></dc-import>
+    <div class="content">
+      <dc-import name="AppHeader" app="shop-api" tab="deployments" theme="{{theme}}" hint-size="100%,140px"></dc-import>
+
+      <div class="callout" style="justify-content: space-between; flex-wrap: wrap; align-items: center">
+        <div class="row" style="gap: 10px">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--ok)"><path d="M5 12l5 5L20 7"></path></svg>
+          <span>Auto-deploy is on — every push to <span class="mono tag">main</span> on <span class="mono">kamil/shop-api</span> triggers a build. Last webhook 2 h ago.</span>
+        </div>
+        <a href="AppSettings.dc.html" class="btn sm">Configure</a>
+      </div>
+
+      <section class="card" style="overflow: hidden">
+        <div class="dep" style="padding: 9px 16px; color: var(--tx3); font-size: 12px; font-weight: 500; background: var(--s1)">
+          <span></span><span>Commit</span><span class="hm">Author</span><span class="hm">Duration</span><span>Status</span><span class="hm" style="text-align: right">When</span>
+        </div>
+
+        <div class="dep" style="background: color-mix(in srgb, var(--ok) 5%, transparent)">
+          <svg class="ic s faint" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+          <div class="col" style="gap: 3px"><span class="trunc">fix: cart total rounding</span><span class="faint mono" style="font-size: 11.5px"><span style="color: var(--ac2)">7e2b0d1</span> · main · push</span></div>
+          <span class="row hm" style="gap: 8px"><span class="avatar" style="width: 22px; height: 22px; font-size: 10px; background: #1F7A5A">OL</span>ola</span>
+          <span class="mono muted hm">1m 12s</span>
+          <span><span class="badge st-run"><span class="dot"></span>Live</span></span>
+          <span class="faint hm" style="text-align: right">2 h ago</span>
+        </div>
+
+        <div class="dep">
+          <svg class="ic s faint" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+          <div class="col" style="gap: 3px"><span class="trunc">feat: discount codes</span><span class="faint mono" style="font-size: 11.5px"><span style="color: var(--ac2)">3a9e118</span> · main · push</span></div>
+          <span class="row hm" style="gap: 8px"><span class="avatar" style="width: 22px; height: 22px; font-size: 10px; background: #6B5BD6">KN</span>kamil</span>
+          <span class="mono muted hm">1m 31s</span>
+          <span><span class="badge st-stop"><span class="dot"></span>Succeeded</span></span>
+          <span class="row hm" style="justify-content: flex-end; gap: 8px"><span class="faint">yesterday</span><button type="button" class="btn sm"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"></path></svg>Rollback</button></span>
+        </div>
+
+        <div class="dep" style="border-bottom: 0; background: var(--s2)">
+          <svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+          <div class="col" style="gap: 3px"><span class="trunc">chore: bump deps</span><span class="faint mono" style="font-size: 11.5px"><span style="color: var(--ac2)">f02c7aa</span> · main · push</span></div>
+          <span class="row hm" style="gap: 8px"><span class="avatar" style="width: 22px; height: 22px; font-size: 10px; background: #6B5BD6">KN</span>kamil</span>
+          <span class="mono muted hm">2m 47s</span>
+          <span><span class="badge st-err"><span class="dot"></span>Failed</span></span>
+          <span class="row hm" style="justify-content: flex-end; gap: 8px"><span class="faint">2 days ago</span><button type="button" class="btn sm">Retry</button></span>
+        </div>
+        <div style="padding: 0 16px 16px; background: var(--s2); border-bottom: 1px solid var(--bd)">
+          <div class="term" style="padding: 12px 14px; font-size: 12px; line-height: 1.7">
+            <div class="row" style="justify-content: space-between; margin-bottom: 6px; font-family: Inter, sans-serif; font-size: 12px; color: #8A94A0"><span>Build log · Native · Node.js 22.11</span><span class="row" style="gap: 6px"><button type="button" class="btn sm" style="background: #151A20; border-color: #262D36; color: #CDD5DE">Copy</button><button type="button" class="btn sm" style="background: #151A20; border-color: #262D36; color: #CDD5DE">Download</button></span></div>
+            <div><span class="t">00:00</span> <span class="lv-ac">▸</span> Cloning kamil/shop-api@f02c7aa (depth 1)</div>
+            <div><span class="t">00:02</span> <span class="lv-ac">▸</span> npm ci</div>
+            <div><span class="t">01:58</span>   added 412 packages in 1m 56s</div>
+            <div><span class="t">01:58</span> <span class="lv-ac">▸</span> npm run build</div>
+            <div><span class="t">02:44</span> <span class="lv-err">src/routes/cart.ts(41,18): error TS2345: Argument of type 'string | undefined'</span></div>
+            <div><span class="t">02:44</span> <span class="lv-err">  is not assignable to parameter of type 'string'.</span></div>
+            <div><span class="t">02:47</span> <span class="lv-err">✕ Build failed (exit 2). Previous deployment 3a9e118 kept live — no downtime.</span></div>
+          </div>
+        </div>
+
+        <div class="dep">
+          <svg class="ic s faint" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+          <div class="col" style="gap: 3px"><span class="trunc">feat: order export to CSV</span><span class="faint mono" style="font-size: 11.5px"><span style="color: var(--ac2)">88d1b5e</span> · main · manual</span></div>
+          <span class="row hm" style="gap: 8px"><span class="avatar" style="width: 22px; height: 22px; font-size: 10px; background: #1F7A5A">OL</span>ola</span>
+          <span class="mono muted hm">1m 05s</span>
+          <span><span class="badge st-stop"><span class="dot"></span>Succeeded</span></span>
+          <span class="row hm" style="justify-content: flex-end; gap: 8px"><span class="faint">Nov 30</span><button type="button" class="btn sm"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"></path></svg>Rollback</button></span>
+        </div>
+        <div class="dep" style="border-bottom: 0">
+          <svg class="ic s faint" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+          <div class="col" style="gap: 3px"><span class="trunc">Initial commit</span><span class="faint mono" style="font-size: 11.5px"><span style="color: var(--ac2)">51e0c3f</span> · main · created</span></div>
+          <span class="row hm" style="gap: 8px"><span class="avatar" style="width: 22px; height: 22px; font-size: 10px; background: #6B5BD6">KN</span>kamil</span>
+          <span class="mono muted hm">1m 58s</span>
+          <span><span class="badge st-stop"><span class="dot"></span>Succeeded</span></span>
+          <span class="row hm" style="justify-content: flex-end; gap: 8px"><span class="faint">Nov 22</span><button type="button" class="btn sm"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"></path></svg>Rollback</button></span>
+        </div>
+      </section>
+      <div class="row faint" style="justify-content: center; font-size: 12px">Keeping the last 10 builds for instant rollback · <a href="AppSettings.dc.html" style="margin-left: 4px">change</a></div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const theme = this.props.theme ?? 'dark';
+    return { theme, themeClass: theme === 'light' ? 'light' : '' };
+  }
+}
+</script>
+</body>
+</html>

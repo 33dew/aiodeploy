@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>States · aiodeploy</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./aio.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3);font-weight:600;margin:0 0 10px}
+.pane{border:1px dashed var(--bd2);border-radius:14px;padding:20px;background:var(--bg);display:flex;flex-direction:column;gap:12px;min-width:0}</style>
+</helmet>
+<div class="aio {{themeClass}}" style="width: 1440px; height: 1500px; padding: 48px; display: flex; flex-direction: column; gap: 28px; background: var(--s1)">
+  <div class="col" style="gap: 6px">
+    <h1 class="h1" style="font-size: 26px">States &amp; feedback</h1>
+    <span class="muted">One status language everywhere: green running, grey stopped, amber deploying (always animated), red failed.</span>
+  </div>
+
+  <div class="row" style="gap: 10px; flex-wrap: wrap">
+    <span class="badge lg st-run"><span class="dot"></span>Running</span>
+    <span class="badge lg st-stop"><span class="dot"></span>Stopped</span>
+    <span class="badge lg st-dep"><span class="spin"></span>Deploying</span>
+    <span class="badge lg st-err"><span class="dot"></span>Crashed</span>
+    <span style="width: 1px; height: 22px; background: var(--bd2); margin: 0 6px"></span>
+    <span class="badge lg st-stop"><span class="dot"></span>DNS not pointing</span>
+    <span class="badge lg st-dep"><span class="spin"></span>Issuing certificate</span>
+    <span class="badge lg st-run"><span class="dot"></span>Active</span>
+    <span class="badge lg st-err"><span class="dot"></span>Error</span>
+  </div>
+
+  <div class="g" style="grid-template-columns: 1.25fr 1fr; gap: 24px; flex: 1; min-height: 0">
+    <div class="col" style="gap: 24px; min-width: 0">
+      <div class="pane">
+        <p class="lbl">App crashed — scraper / Overview</p>
+        <section class="card" style="border-color: color-mix(in srgb, var(--err) 50%, var(--bd)); overflow: hidden">
+          <div class="row" style="gap: 14px; padding: 18px; background: var(--errbg); flex-wrap: wrap">
+            <span style="width: 14px; height: 14px; border-radius: 50%; background: var(--err); box-shadow: 0 0 0 5px rgba(255,107,112,.18)"></span>
+            <div class="col" style="flex: 1; gap: 2px"><span style="font-size: 22px; font-weight: 600; color: var(--err)">Crashed</span><span class="muted">Exited with code 1 · 14 min ago · auto-restart gave up after 5 tries</span></div>
+            <button type="button" class="btn pri lg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"></path></svg>Restart</button>
+            <a href="AppConsole.dc.html" class="btn lg">Open console</a>
+          </div>
+          <div class="term" style="border: 0; border-radius: 0; padding: 12px 16px; font-size: 12px">
+            <div class="t"># last 6 lines before exit</div>
+            <div><span class="t">21:27:41</span> <span class="lv-info">INFO </span> fetching page 214/600 from shop.example.dev</div>
+            <div><span class="t">21:27:51</span> <span class="lv-warn">WARN </span> retry 4/5 after ConnectTimeout</div>
+            <div><span class="t">21:28:01</span> <span class="lv-err">ERROR</span> Traceback (most recent call last):</div>
+            <div><span class="t">21:28:01</span>        File "/app/main.py", line 42, in fetch</div>
+            <div><span class="t">21:28:01</span> <span class="lv-err">ERROR</span> httpx.ConnectTimeout: timed out</div>
+            <div><span class="t">21:28:01</span> <span class="lv-err">FATAL</span> giving up after 5 retries — exit 1</div>
+          </div>
+          <div class="row" style="gap: 8px; padding: 10px 16px; border-top: 1px solid var(--bd); font-size: 12.5px; flex-wrap: wrap">
+            <span class="muted">Ideas:</span><a href="AppFiles.dc.html">Edit main.py</a><span class="faint">·</span><a href="AppDeployments.dc.html">Roll back to 8f02a1e</a><span class="faint">·</span><a href="AppSettings.dc.html">Raise retry limit</a>
+          </div>
+        </section>
+      </div>
+
+      <div class="g" style="grid-template-columns: 1fr 1fr; gap: 24px">
+        <div class="pane">
+          <p class="lbl">Empty state — first app</p>
+          <div class="col" style="align-items: center; text-align: center; gap: 12px; padding: 28px 12px">
+            <span style="width: 56px; height: 56px; border-radius: 14px; border: 1px solid var(--bd2); background: var(--s2); display: inline-flex; align-items: center; justify-content: center; color: var(--ac2)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 26px; height: 26px"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg></span>
+            <span style="font-weight: 600; font-size: 15px">No apps yet</span>
+            <span class="muted" style="max-width: 280px">Deploy a site, bot or API from Git, a ZIP or a Docker image. We’ll pick a port and set up SSL.</span>
+            <div class="row" style="flex-wrap: wrap; justify-content: center"><a href="NewApp.dc.html" class="btn pri">Deploy your first app</a><button type="button" class="btn ghost">Read the guide</button></div>
+          </div>
+        </div>
+        <div class="pane">
+          <p class="lbl">Loading — skeletons</p>
+          <div class="card card-b col" style="gap: 12px">
+            <div class="row" style="gap: 10px"><span class="skel" style="width: 32px; height: 32px; border-radius: 8px"></span><span class="col" style="gap: 6px; flex: 1"><span class="skel" style="height: 12px; width: 50%"></span><span class="skel" style="height: 10px; width: 32%"></span></span><span class="skel" style="height: 22px; width: 64px; border-radius: 999px"></span></div>
+            <div class="row" style="gap: 6px"><span class="skel" style="height: 18px; width: 56px"></span><span class="skel" style="height: 18px; width: 110px"></span></div>
+            <span class="skel" style="height: 6px; width: 100%"></span>
+          </div>
+          <div class="card card-b col" style="gap: 12px">
+            <div class="row" style="gap: 10px"><span class="skel" style="width: 32px; height: 32px; border-radius: 8px"></span><span class="col" style="gap: 6px; flex: 1"><span class="skel" style="height: 12px; width: 40%"></span><span class="skel" style="height: 10px; width: 26%"></span></span></div>
+            <span class="skel" style="height: 6px; width: 100%"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col" style="gap: 24px; min-width: 0">
+      <div class="pane">
+        <p class="lbl">Toasts</p>
+        <div class="toast"><span style="color: var(--ok)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></span><span class="col" style="flex: 1; gap: 2px"><span style="font-weight: 500">shop-api restarted</span><span class="faint" style="font-size: 12px">Healthy after 2.8 s</span></span><button type="button" class="btn ghost sm icon" aria-label="Dismiss"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
+        <div class="toast" style="border-color: color-mix(in srgb, var(--err) 45%, var(--bd2))"><span style="color: var(--err)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg></span><span class="col" style="flex: 1; gap: 4px"><span style="font-weight: 500">Deploy failed — music-bot</span><span class="faint" style="font-size: 12px">npm ci exited with code 1. Live version unchanged.</span><span class="row" style="gap: 6px"><a href="AppDeployments.dc.html" class="btn sm">View log</a><button type="button" class="btn sm ghost">Retry</button></span></span></div>
+        <div class="toast"><span style="color: var(--ac2)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"></path></svg></span><span class="col" style="flex: 1; gap: 2px"><span style="font-weight: 500">Certificate issued</span><span class="faint mono" style="font-size: 12px">api.shop.example.dev</span></span></div>
+        <div class="toast"><span style="color: var(--tx2)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"></path></svg></span><span style="flex: 1">Connection string copied</span><span class="kbd">esc</span></div>
+      </div>
+
+      <div class="pane" style="position: relative; min-height: 360px; background: var(--bg)">
+        <p class="lbl">Delete confirmation</p>
+        <div class="overlay" style="position: absolute; inset: 40px 0 0 0; border-radius: 0 0 14px 14px; padding: 16px">
+          <div class="modal" role="dialog" aria-modal="true" aria-labelledby="del-t">
+            <div class="card-b col" style="gap: 14px">
+              <div class="row" style="gap: 12px; align-items: flex-start">
+                <span class="tile" style="color: var(--err); background: var(--errbg); border: 0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"></path></svg></span>
+                <span class="col" style="gap: 4px"><span id="del-t" style="font-weight: 600; font-size: 15px">Delete scraper?</span><span class="muted" style="font-size: 12.5px">Stops the container, removes files, logs and port 20455. Backups are not affected. This can’t be undone.</span></span>
+              </div>
+              <label class="field"><span class="flabel">Type <span class="mono" style="padding: 1px 5px; border-radius: 4px; background: var(--s3)">scraper</span> to confirm</span><input class="input mono" value="scraper" style="border-color: var(--err)"></label>
+            </div>
+            <div class="row" style="justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--bd)"><button type="button" class="btn">Cancel</button><button type="button" class="btn danger-solid">Delete forever</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane">
+        <p class="lbl">Command palette — ⌘K</p>
+        <div class="card" style="box-shadow: 0 20px 50px rgba(0,0,0,.35); overflow: hidden">
+          <div class="row" style="gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--bd)"><svg class="ic faint" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3"></path></svg><span style="flex: 1">restart sh<span style="display: inline-block; width: 1.5px; height: 15px; background: var(--ac2); vertical-align: -2px"></span></span><span class="kbd">esc</span></div>
+          <div class="col" style="padding: 6px">
+            <div class="row" style="gap: 10px; padding: 8px 10px; border-radius: 7px; background: var(--acbg)"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--ac2)"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"></path></svg><span style="flex: 1">Restart <span class="mono">shop-api</span></span><span class="kbd">↵</span></div>
+            <div class="row" style="gap: 10px; padding: 8px 10px"><svg class="ic s faint" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6-6-6M12 19h8"></path></svg><span style="flex: 1">Open console · <span class="mono">shop-api</span></span><span class="faint" style="font-size: 12px">App</span></div>
+            <div class="row" style="gap: 10px; padding: 8px 10px"><svg class="ic s faint" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"></path></svg><span style="flex: 1"><span class="mono">shop-db</span> · copy connection string</span><span class="faint" style="font-size: 12px">Database</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const theme = this.props.theme ?? 'dark';
+    return { themeClass: theme === 'light' ? 'light' : '' };
+  }
+}
+</script>
+</body>
+</html>
