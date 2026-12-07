@@ -8,3 +8,8 @@ dist
 .DS_Store
 release
 .astro
+
+PLAN.md
+CLAUDE.md
+AGENTS.md
+/docs/
